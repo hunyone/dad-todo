@@ -357,6 +357,7 @@ function refresh(){if(!busy())show(true)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Store.load(refresh)});
 setInterval(()=>{if(document.visibilityState==='visible')Store.load(refresh)},180000);
 
+{const d=new Date();$('dateTxt').textContent=WD[d.getDay()]+'요일 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일'}
 Store.load(()=>show());
 
 /* 홈 화면 앱으로 쓸 수 있게 */
