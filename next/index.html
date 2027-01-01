@@ -41,7 +41,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.45 var(--kr)
 .jp ol{margin-top:10px}
 .jp li.say{cursor:pointer;border-radius:10px;padding:6px 8px;margin:0 -8px}
 .jp li.say .ja::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.35em;vertical-align:-.05em;opacity:.55;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat}
-.jp li.now{background:rgba(120,160,60,.18)}
+.jp li.now,.jp .say.now{background:rgba(120,160,60,.18)}
+.jp .qko{font-size:21px;font-weight:700;margin-bottom:10px}
+.jp .qopts{display:grid;gap:10px}
+.jp .qo{display:block;width:100%;text-align:left;min-height:58px;padding:10px 14px;border:2px solid #9bb36a;border-radius:10px;background:#fffdf0;color:inherit;font-family:var(--jp);font-size:clamp(20px,4.6vw,26px);line-height:1.35}
+.jp .qmsg{font-size:18px;font-weight:700;color:#55363a;margin-bottom:6px}
+.jp .q{padding-bottom:4px;border-bottom:1px dashed #c9d3a8}
+.jp .q:last-child{border-bottom:0}
+.jp .say{cursor:pointer;border-radius:10px;padding:6px 8px;margin:0 -8px}
+.jp .say .ja::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.35em;vertical-align:-.05em;opacity:.55;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat}
+.jp .jphint{font-size:17px;color:var(--soft);margin:0 0 4px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -460,9 +469,7 @@ function render(){
 
   const jp=Store.japanese(sel);
   $('jpBox').hidden=!jp.length;
-  const canSay='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-  $('jpList').innerHTML=jp.map(([ja,yo,ko])=>'<li'+(canSay?' class="say" role="button" tabindex="0" data-say="'+esc(ja)+'" aria-label="'+esc(ja)+' 듣기"':'')+'><div class="ja" lang="ja">'+esc(ja)+'</div><div class="yo" lang="ja">'+esc(yo)+'</div><div class="ko">'+esc(ko)+'</div></li>').join('');
-  $('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');
+  renderJp(jp);
 
   const it=itemsFor(sel),c=Store.checks(sel);
   const done=it.filter(x=>c[x.id]).length;
@@ -519,7 +526,30 @@ const slotOpts=k=>SLOTS.map(s=>'<option value="'+s.k+'"'+(s.k===k?' selected':''
 const flash=m=>{$('saved').textContent=m;clearTimeout(savedT);savedT=setTimeout(()=>$('saved').textContent='',2500)};
 
 /* 오늘의 일본어: 처음엔 접어 두고, 누르면 펼쳐요. 문장을 누르면 폰의 일본어 목소리로 읽어 줘요 (목소리가 없으면 조용히 넘어가요) */
-let jpOpen=false;
+let jpOpen=false,jpQ=null;
+const canSay=()=>'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+/* 고르기 문제: 한국어 뜻을 보여 주고 일본어 두 개 중 고르게 해요. 틀린 보기는 다른 날 문장에서 가져와요. 점수는 없어요 */
+function jpCard(x){const say=canSay();
+  return '<div'+(say?' class="say" role="button" tabindex="0" data-say="'+esc(x[0])+'" aria-label="'+esc(x[0])+' 듣기"':'')+'><div class="ja" lang="ja">'+esc(x[0])+'</div><div class="yo" lang="ja">'+esc(x[1])+'</div><div class="ko">'+esc(x[2])+'</div></div>'}
+function renderJp(jp){
+  const key=JSON.stringify(jp);
+  if(!jpQ||jpQ.key!==key){
+    const others=[];const all=Store.data.jp||{};
+    Object.values(all).forEach(rows=>(rows||[]).forEach(r=>{if(r&&r[0]&&!jp.some(x=>x[0]===r[0])&&!others.includes(r[0]))others.push(r[0])}));
+    jpQ={key,items:jp.map((x,i)=>{
+      const pool=others.length?others:jp.filter((_,j)=>j!==i).map(y=>y[0]);
+      const wrong=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+      const opts=wrong?(Math.random()<.5?[x[0],wrong]:[wrong,x[0]]):null;
+      return {x,opts,ans:opts?null:'skip'};
+    })};
+  }
+  const html=jpQ.items.map((q,i)=>{
+    if(q.ans)return '<li class="q">'+(q.ans==='ok'?'<div class="qmsg">잘 고르셨어요</div>':q.ans==='miss'?'<div class="qmsg">이 문장이었어요</div>':'')+jpCard(q.x)+'</li>';
+    return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><div class="qopts">'+q.opts.map((o,k)=>'<button type="button" class="qo" lang="ja" data-qi="'+i+'" data-qk="'+k+'">'+esc(o)+'</button>').join('')+'</div></li>';
+  }).join('');
+  $('jpList').innerHTML=(jpQ.items.some(q=>!q.ans)?'<li class="jphint">최근에 나눈 이야기예요. 뜻에 맞는 일본어를 골라 보세요.</li>':'')+html;
+  $('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');
+}
 $('jpTog').onclick=()=>{jpOpen=!jpOpen;$('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');if(!jpOpen&&window.speechSynthesis)speechSynthesis.cancel()};
 function sayJa(li){
   try{
@@ -528,12 +558,19 @@ function sayJa(li){
     if(vs.length&&!ja)return;                 // 일본어 목소리가 없는 폰
     ss.cancel();
     const u=new SpeechSynthesisUtterance(li.dataset.say);u.lang='ja-JP';u.rate=0.85;if(ja)u.voice=ja;
-    document.querySelectorAll('.jp li.now').forEach(x=>x.classList.remove('now'));li.classList.add('now');
+    document.querySelectorAll('.jp .now').forEach(x=>x.classList.remove('now'));li.classList.add('now');
     u.onend=u.onerror=()=>li.classList.remove('now');
     ss.speak(u);
   }catch(e){}
 }
-$('jpList').addEventListener('click',e=>{const li=e.target.closest('[data-say]');if(li)sayJa(li)});
+$('jpList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-qi]');
+  if(b&&jpQ){const q=jpQ.items[+b.dataset.qi];if(!q||q.ans)return;
+    q.ans=q.opts[+b.dataset.qk]===q.x[0]?'ok':'miss';
+    renderJp(Store.japanese(sel));
+    const card=$('jpList').querySelectorAll('.q')[+b.dataset.qi];const sy=card&&card.querySelector('[data-say]');if(sy)sayJa(sy);   // 고르면 맞는 문장을 읽어 줘요
+    return}
+  const li=e.target.closest('[data-say]');if(li)sayJa(li)});
 $('jpList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.say){e.preventDefault();sayJa(e.target)}});
 if(window.speechSynthesis&&speechSynthesis.getVoices)try{speechSynthesis.getVoices()}catch(e){}   // 목소리 목록을 미리 불러 둬요
 function renderEdit(){
