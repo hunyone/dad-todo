@@ -566,8 +566,8 @@ function renderJp(jp){
   const html=jpQ.items.map((q,i)=>{
     if(q.ans)return '<li class="q">'+(MSG[q.ans]?'<div class="qres '+MSG[q.ans][0]+'">'+MSG[q.ans][1]+'</div>':'')+(q.heard?'<div class="qheard">들은 말: <span lang="ja">'+esc(q.heard)+'</span></div>':'')+jpCard(q.x)+
       '<div class="qtools">'+(canSay()?'<span class="qagain" role="button" data-hear="'+i+'">발음 다시 듣기</span>':'')+(q.mode==='say'&&JSR?'<span class="qagain" role="button" data-again="'+i+'">다시 말해 보기</span>':'')+'</div></li>';
-    if(q.mode==='say')return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><button type="button" class="qmic'+(jListen===i?' on':'')+'" data-mic="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>'+(jListen===i?'다 말했으면 누르세요':'누르고 일본어로 말하기')+'</button>'+
-      (jListen===i?'<div class="qlive">천천히 말씀하세요. '+(jS&&(jS.finals.join(' ')+' '+jS.interim).trim()?'<span lang="ja">'+esc((jS.finals.join(' ')+' '+jS.interim).trim())+'</span>':'듣고 있어요…')+'</div>':(q.note?'<div class="qlive">'+esc(q.note)+'</div>':''))+
+    if(q.mode==='say')return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><button type="button" class="qmic'+(jListen===i?' on':'')+'" data-mic="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>'+(jListen===i?'듣고 있어요…':'누르고 일본어로 말하기')+'</button>'+
+      (jListen===i?'<div class="qlive">천천히 말씀하세요. '+(jS&&(jS.finals.join(' ')+' '+jS.interim).trim()?'<span lang="ja">'+esc((jS.finals.join(' ')+' '+jS.interim).trim())+'</span>':'말씀이 끝나면 알아서 멈춰요')+'</div>':(q.note?'<div class="qlive">'+esc(q.note)+'</div>':''))+
       (q.opts?'<div class="qtools"><span class="qpick" role="button" data-pick="'+i+'">모르겠어요 (둘 중 고르기)</span></div>':'')+'</li>';
     return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><div class="qopts">'+q.opts.map((o,k)=>'<button type="button" class="qo" lang="ja" data-qi="'+i+'" data-qk="'+k+'">'+esc(o)+'</button>').join('')+'</div></li>';
   }).join('');
@@ -576,17 +576,17 @@ function renderJp(jp){
   $('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');
 }
 function jpSpeakAt(i){const card=$('jpList').querySelectorAll('.q')[i];const sy=card&&card.querySelector('[data-say]');if(sy)sayJa(sy)}
-/* 말하기: 누르면 듣기 시작해요. 말 사이에 쉬어도 끊지 않고, "다 말했으면 누르세요"를 다시 누르거나 10초 동안 조용하면 끝나요 */
+/* 말하기: 누르면 듣기 시작해요. 말 사이에 쉬어도 끊지 않고, 5초 동안 조용하면 끝나요 */
 function jpUnlockVoice(){try{if(!canSay())return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function listenJa(i){
   if(!JSR||!jpQ)return;const q=jpQ.items[i];if(!q)return;
-  if(jS&&jS.i===i){jpFinish(true);return}            // 다 말했어요
+  if(jS&&jS.i===i)return;                           // 듣는 중에는 눌러도 그대로 들어요
   if(jS)jpStop();
   try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
   jpUnlockVoice();                                    // 누른 순간에 목소리를 열어 둬야 나중에 읽어 줄 수 있어요
   q.note='';
   jS={i,finals:[],alts:[],interim:'',last:Date.now(),start:Date.now(),done:false};
-  jS.timer=setInterval(()=>{if(!jS)return;const now=Date.now();if(now-jS.last>10000||now-jS.start>60000)jpFinish(false)},500);
+  jS.timer=setInterval(()=>{if(!jS)return;const now=Date.now();if(now-jS.last>5000||now-jS.start>60000)jpFinish(false)},500);
   jListen=i;renderJp(Store.japanese(sel));
   jpStartRec();
 }
