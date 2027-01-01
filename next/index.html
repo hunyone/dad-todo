@@ -295,7 +295,25 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .kbox button{display:block;width:100%;font-size:22px;padding:14px;border:0;border-radius:8px;background:#55363a;color:#fff}
 .kbox .kmsg{color:#c2185b;margin-top:10px;min-height:1.5em}
 .gate{padding-top:40px}
+.inapp{background:#fff3cd;border-bottom:3px solid #e6b800;padding:14px 16px;font-size:19px;line-height:1.5;color:#55363a}
+.inapp a{display:block;margin-top:10px;min-height:56px;line-height:56px;text-align:center;border-radius:12px;background:#55363a;color:#fff;font-size:21px;font-weight:700;text-decoration:none}
 </style>
+<script>
+/* 카카오톡 같은 앱 안 화면(웹뷰)에서는 소리·말하기가 안 돼요. 크롬으로 열도록 안내해요 */
+(function(){
+  var ua=navigator.userAgent||'',kakao=/KAKAOTALK/i.test(ua),wv=/; wv\)/.test(ua)||/(NAVER|Line|Instagram|FBAN|FBAV|DaumApps)/i.test(ua);
+  if(!kakao&&!wv)return;
+  var here=location.href,noScheme=here.replace(/^https?:\/\//,'');
+  var chrome='intent://'+noScheme+'#Intent;scheme=https;package=com.android.chrome;end';
+  var out=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(here):chrome;
+  try{if(kakao&&!sessionStorage.getItem('dadTodo.openedOut')){sessionStorage.setItem('dadTodo.openedOut','1');location.href=out}}catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){
+    var d=document.createElement('div');d.className='inapp';
+    d.innerHTML='카카오톡 안에서 열려서 소리 듣기와 말하기가 안 돼요. 아래 버튼을 눌러 크롬으로 열어 주세요.<a href="'+chrome+'">크롬으로 열기</a>';
+    document.body.insertBefore(d,document.body.firstChild);
+  });
+})();
+</script>
 </head>
 <body>
 <div class="wrap">

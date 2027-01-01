@@ -3,7 +3,25 @@
 <title>소리 점검</title>
 <style>body{font-family:sans-serif;margin:0;padding:18px;background:#fffdf0;color:#333;font-size:19px;line-height:1.5}
 h1{font-size:24px;margin:0 0 12px}button{display:block;width:100%;min-height:60px;margin:10px 0;font-size:21px;border:0;border-radius:12px;background:#55363a;color:#fff}
-#log{white-space:pre-wrap;background:#f1efe0;border-radius:10px;padding:12px;font-size:16px;min-height:120px}</style></head>
+#log{white-space:pre-wrap;background:#f1efe0;border-radius:10px;padding:12px;font-size:16px;min-height:120px}.inapp{background:#fff3cd;border-bottom:3px solid #e6b800;padding:14px 16px;font-size:19px;line-height:1.5;color:#55363a}
+.inapp a{display:block;margin-top:10px;min-height:56px;line-height:56px;text-align:center;border-radius:12px;background:#55363a;color:#fff;font-size:21px;font-weight:700;text-decoration:none}
+</style><script>
+/* 카카오톡 같은 앱 안 화면(웹뷰)에서는 소리·말하기가 안 돼요. 크롬으로 열도록 안내해요 */
+(function(){
+  var ua=navigator.userAgent||'',kakao=/KAKAOTALK/i.test(ua),wv=/; wv\)/.test(ua)||/(NAVER|Line|Instagram|FBAN|FBAV|DaumApps)/i.test(ua);
+  if(!kakao&&!wv)return;
+  var here=location.href,noScheme=here.replace(/^https?:\/\//,'');
+  var chrome='intent://'+noScheme+'#Intent;scheme=https;package=com.android.chrome;end';
+  var out=kakao?'kakaotalk://web/openExternal?url='+encodeURIComponent(here):chrome;
+  try{if(kakao&&!sessionStorage.getItem('dadTodo.openedOut')){sessionStorage.setItem('dadTodo.openedOut','1');location.href=out}}catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){
+    var d=document.createElement('div');d.className='inapp';
+    d.innerHTML='카카오톡 안에서 열려서 소리 듣기와 말하기가 안 돼요. 아래 버튼을 눌러 크롬으로 열어 주세요.<a href="'+chrome+'">크롬으로 열기</a>';
+    document.body.insertBefore(d,document.body.firstChild);
+  });
+})();
+</script>
+</head>
 <body>
 <h1>폰 소리 점검</h1>
 <p>아래 버튼을 차례로 눌러 보고, 맨 아래 글을 사진 찍어 보내 주세요.</p>
