@@ -212,6 +212,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .pbody textarea{flex:1;border:0;resize:none;padding:34px 18px 18px;font:inherit;font-weight:400;font-size:23px;line-height:46px;color:#1c1714;caret-color:#e91e63;
  background:#efeac5 repeating-linear-gradient(to bottom,transparent 0,transparent 45px,#e2dcb4 45px,#e2dcb4 46px) 0 34px/100% 46px local}
 .pbody textarea:focus{outline:0}
+.pbody textarea::placeholder{color:#b3a77c;opacity:1}
 .paper .micnote{flex:none;background:#efeac5;padding:4px 18px}
 .paper .micnote:empty{display:none}
 .paper .nudge{flex:none;margin:0;border:0;border-top:3px solid #e91e63}
@@ -324,10 +325,9 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
     <div class="ptitle"><input type="text" id="edTitle" data-live maxlength="80" placeholder="제목없음" aria-label="제목"><button type="button" id="edTitleX" aria-label="제목 지우기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
     <div class="pbody">
       <span class="pcount" id="edCount">0, 1</span>
-      <textarea id="memoText" data-live maxlength="2000" aria-label="메모 내용"></textarea>
+      <textarea id="memoText" data-live maxlength="2000" placeholder="누구랑, 어디서, 무엇을 할 건지 적으세요" aria-label="메모 내용"></textarea>
     </div>
     <div class="micnote" id="micNote" aria-live="polite"></div>
-    <div class="nudge" id="nudge" hidden><p id="nudgeTxt"></p><div class="row2"><button type="button" id="nMore">더 적기</button><button type="button" class="go" id="nSave">이대로 저장</button></div></div>
   </div>
 
   <!-- 가족용 편집 화면 (#edit) -->
@@ -583,8 +583,8 @@ $('mDate').onchange=e=>{
 };
 
 /* 메모 쓰기: 아버님 메모 앱과 같은 줄 공책 화면.
-   새 메모는 첫 세 줄에 "누구랑: / 어디서: / 뭐 했어요:"가 미리 적혀 있어요.
-   빈 줄은 저장할 때 빠지고, 뒤로(←) 누르면 저장돼요. */
+   빈 공책에 흐린 글씨로 "누구랑, 어디서, 무엇을 할 건지 적으세요"가 보이고, 적기 시작하면 사라져요.
+   뒤로(←) 누르면 저장돼요. */
 const LABELS=['누구랑','어디서','뭐 했어요'];
 const STARTER=LABELS.map(l=>l+': ').join('\n');
 const LRE=/^(누구랑|어디서|뭐 했어요):\s*(.*)$/;
@@ -611,22 +611,21 @@ function openEditor(id){
   editId=id||null;nudged=false;stopMic();
   const x=id&&Store.memos().find(m=>m.id===id);
   const dr=getDraft();
-  $('nudge').hidden=true;$('micNote').textContent='';
+  $('micNote').textContent='';
   let title='',body='';
   if(dr&&(dr.id||null)===editId&&dr.body!=null){title=dr.title||'';body=dr.body}
   else if(x){const ls=x.t.split('\n');if(ls[0]&&!LRE.test(ls[0])&&ls.length>1){title=ls[0];body=ls.slice(1).join('\n')}else body=x.t}
-  else body=STARTER;
+  else body='';
   $('edWhen').textContent=x?longDate(x.d)+' '+ampm(x.tm):longDate(todayStr())+' · 지금';
   $('edTitle').value=title;$('memoText').value=body;count();
   $('editor').hidden=false;
   if(location.hash!=='#write')location.hash='#write';
   const ta=$('memoText');ta.focus();
-  if(!x&&body===STARTER){const p='누구랑: '.length;ta.setSelectionRange(p,p)}
 }
 $('pen').onclick=()=>openEditor(null);
-$('editor').addEventListener('input',e=>{if(e.target.id==='memoText')count();$('nudge').hidden=true;saveDraft()});
+$('editor').addEventListener('input',e=>{if(e.target.id==='memoText')count();saveDraft()});
 $('edTitleX').onclick=()=>{$('edTitle').value='';saveDraft();$('edTitle').focus()};
-function closeEditor(){stopMic();$('editor').hidden=true;$('nudge').hidden=true;if(location.hash==='#write')location.replace('#memo');renderMemo()}
+function closeEditor(){stopMic();$('editor').hidden=true;if(location.hash==='#write')location.replace('#memo');renderMemo()}
 function doSave(){
   stopMic();
   const t=composeMemo($('edTitle').value,$('memoText').value);
@@ -635,24 +634,8 @@ function doSave(){
   else Store.addMemo({id:newId(),d:todayStr(),tm:hm(),t});
   setDraft(null);mOpen=null;closeEditor();toast('저장했어요');
 }
-/* 뒤로(←) = 저장하고 나가기. 새 메모에서 누구랑·어디서가 비어 있으면 한 번만 권해요 */
-$('edBack').onclick=()=>{
-  const body=$('memoText').value,t=composeMemo($('edTitle').value,body);
-  if(!editId&&!nudged&&t.trim()){
-    const miss=[];if(!labelVal(body,'누구랑'))miss.push('누구랑');if(!labelVal(body,'어디서'))miss.push('어디서');
-    if(miss.length){nudged=true;$('nudgeTxt').textContent=miss.join(', ')+'도 한 줄 적어 두면 나중에 그날이 더 잘 떠올라요.';$('nudge').hidden=false;return}
-  }
-  doSave();
-};
-$('nMore').onclick=()=>{
-  $('nudge').hidden=true;const ta=$('memoText'),v=ta.value;
-  const want=!labelVal(v,'누구랑')?'누구랑':'어디서';
-  let i=v.split('\n').findIndex(l=>l.startsWith(want+':'));
-  if(i<0){ta.value=want+': \n'+v;i=0}
-  const lines=ta.value.split('\n');let pos=0;for(let k=0;k<i;k++)pos+=lines[k].length+1;pos+=lines[i].length;
-  ta.focus();ta.setSelectionRange(pos,pos);count();saveDraft();
-};
-$('nSave').onclick=()=>doSave();
+/* 뒤로(←) = 저장하고 나가기 */
+$('edBack').onclick=()=>doSave();
 /* 휴대폰 뒤로 가기 버튼으로 나가도 적던 글은 남아요(다음에 열면 그대로) */
 
 /* 말로 적기: 크롬의 음성 인식. 글자가 커서 자리에 들어가요. 안 되는 폰이면 글자판 마이크 안내 */
