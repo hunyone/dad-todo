@@ -34,14 +34,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.45 var(--kr)
 .jp .ja{font-family:var(--jp);font-size:clamp(24px,4.6vw,30px);font-weight:700;line-height:1.3}
 .jp .yo{font-family:var(--jp);font-size:18px;color:var(--soft)}
 .jp .ko{font-size:20px}
-.jp h2{margin:0}
-.jptog{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
-.jpar{font-size:30px;line-height:1;transition:transform .2s}
-.jptog[aria-expanded="true"] .jpar{transform:rotate(90deg)}
-.jp ol{margin-top:10px}
-.jp li.say{cursor:pointer;border-radius:10px;padding:6px 8px;margin:0 -8px}
-.jp li.say .ja::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.35em;vertical-align:-.05em;opacity:.55;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat}
-.jp li.now{background:rgba(120,160,60,.18)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -157,13 +149,6 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .mline time{flex:none;font-size:18px;color:var(--soft)}
 .mrow.open .mt{white-space:normal}
 .mfull{margin-top:10px;font-size:21px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
-.mbtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-.mbtns .mfix{margin-top:0}
-.mfix,.mdel,.mno,.mok{display:inline-flex;align-items:center;justify-content:center}
-.mdel{margin-left:auto;min-height:44px;padding:0 14px;border:2px solid #c9b8ba;color:#8a6f73;font-size:16px}
-.mask{width:100%;font-size:19px;font-weight:700;color:#55363a;margin-top:4px}
-.mok{min-height:48px;padding:0 18px;background:#e91e63;color:#fff;font-size:18px;font-weight:700}
-.mno{min-height:48px;padding:0 18px;border:2px solid #55363a;color:#55363a;font-size:18px}
 .mfix{margin-top:12px;min-height:48px;padding:0 18px;border:2px solid var(--g);background:none;color:var(--g);font-size:18px;font-weight:700}
 .mnone{padding:16px 20px;color:var(--soft);font-size:19px;border-bottom:2px solid var(--gl)}
 .more{border:0;border-top:2px solid var(--gl);background:none;color:var(--g);font-size:19px;font-weight:700;min-height:64px}
@@ -304,7 +289,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
         </div>
         <button type="button" id="next" aria-label="다음날">›</button>
       </div>
-      <section class="jp" id="jpBox" hidden><h2><button type="button" class="jptog" id="jpTog" aria-expanded="false" aria-controls="jpList">오늘의 일본어<span class="jpar" aria-hidden="true">›</span></button></h2><ol id="jpList" hidden></ol></section>
+      <section class="jp" id="jpBox" hidden><h2>오늘의 일본어</h2><ol id="jpList"></ol></section>
       <div class="prog" id="prog"><i id="progBar"></i><span id="progTxt"></span></div>
       <div id="lists"><div class="empty">불러오는 중…</div></div>
       <div class="space"></div>
@@ -416,13 +401,12 @@ const Store={
     if(change.type==='init')return;
     this.queue=this.queue.then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...change,key:getKey()})})
       .then(r=>r.json())
-      .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error==='key'?'key':'save');if(change.type==='removeMemo'&&!(r.v>=2))throw new Error('old')}))
+      .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error==='key'?'key':'save')}))
       .catch(err=>{
         if(change.type==='addMemo'||change.type==='updateMemo'){   // 메모는 적던 글을 살려 둬요
           setDraft({id:change.type==='updateMemo'?change.id:null,title:'',body:change.type==='addMemo'?change.item.t:change.t});
           showErr(err&&err.message==='key'?'메모장 비밀 글자가 맞지 않아 저장이 안 됐어요.':'메모가 저장이 안 됐어요. 다시 쓰기를 누르면 적던 글이 그대로 있어요.');
-        }else if(change.type==='removeMemo')showErr(err&&err.message==='key'?'메모장 비밀 글자가 맞지 않아 지우지 못했어요.':err&&err.message==='old'?'지우기는 시트 코드를 새 버전으로 배포한 뒤에 돼요.':'메모를 지우지 못했어요. 한 번 더 해 주세요.');
-        else showErr('저장이 안 됐어요. 한 번 더 해 주세요.');
+        }else showErr('저장이 안 됐어요. 한 번 더 해 주세요.');
         this.load(refresh)});
   },
   japanese(ds){const jp=this.data.jp||{},k=Object.keys(jp).filter(d=>d<=ds).sort().pop();return k?jp[k]:[]},
@@ -438,7 +422,6 @@ const Store={
   removeBase(dow,id){this.data.base[dow]=this.base(dow).filter(x=>x.id!==id);this.persist({type:'removeBase',dow,id})},
   memos(){return this.data.memos||[]},
   addMemo(item){(this.data.memos=this.data.memos||[]).push(item);this.persist({type:'addMemo',item})},
-  removeMemo(id){this.data.memos=this.memos().filter(x=>x.id!==id);this.persist({type:'removeMemo',id})},
   updateMemo(id,t){const x=this.memos().find(x=>x.id===id);if(x){x.t=t;this.persist({type:'updateMemo',id,t})}},
   baseDays(id){return [0,1,2,3,4,5,6].filter(d=>this.base(d).some(x=>x.id===id))},
   removeBaseAll(id){for(let d=0;d<7;d++)this.data.base[d]=this.base(d).filter(x=>x.id!==id);this.persist({type:'removeBaseAll',id})}
@@ -460,9 +443,7 @@ function render(){
 
   const jp=Store.japanese(sel);
   $('jpBox').hidden=!jp.length;
-  const canSay='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-  $('jpList').innerHTML=jp.map(([ja,yo,ko])=>'<li'+(canSay?' class="say" role="button" tabindex="0" data-say="'+esc(ja)+'" aria-label="'+esc(ja)+' 듣기"':'')+'><div class="ja" lang="ja">'+esc(ja)+'</div><div class="yo" lang="ja">'+esc(yo)+'</div><div class="ko">'+esc(ko)+'</div></li>').join('');
-  $('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');
+  $('jpList').innerHTML=jp.map(([ja,yo,ko])=>'<li><div class="ja" lang="ja">'+esc(ja)+'</div><div class="yo" lang="ja">'+esc(yo)+'</div><div class="ko">'+esc(ko)+'</div></li>').join('');
 
   const it=itemsFor(sel),c=Store.checks(sel);
   const done=it.filter(x=>c[x.id]).length;
@@ -518,24 +499,6 @@ let edDay=new Date().getDay(),savedT,askRm=null;
 const slotOpts=k=>SLOTS.map(s=>'<option value="'+s.k+'"'+(s.k===k?' selected':'')+'>'+s.name+'</option>').join('');
 const flash=m=>{$('saved').textContent=m;clearTimeout(savedT);savedT=setTimeout(()=>$('saved').textContent='',2500)};
 
-/* 오늘의 일본어: 처음엔 접어 두고, 누르면 펼쳐요. 문장을 누르면 폰의 일본어 목소리로 읽어 줘요 (목소리가 없으면 조용히 넘어가요) */
-let jpOpen=false;
-$('jpTog').onclick=()=>{jpOpen=!jpOpen;$('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');if(!jpOpen&&window.speechSynthesis)speechSynthesis.cancel()};
-function sayJa(li){
-  try{
-    const ss=window.speechSynthesis;if(!ss)return;
-    const vs=ss.getVoices()||[],ja=vs.find(v=>/^ja/i.test(v.lang));
-    if(vs.length&&!ja)return;                 // 일본어 목소리가 없는 폰
-    ss.cancel();
-    const u=new SpeechSynthesisUtterance(li.dataset.say);u.lang='ja-JP';u.rate=0.85;if(ja)u.voice=ja;
-    document.querySelectorAll('.jp li.now').forEach(x=>x.classList.remove('now'));li.classList.add('now');
-    u.onend=u.onerror=()=>li.classList.remove('now');
-    ss.speak(u);
-  }catch(e){}
-}
-$('jpList').addEventListener('click',e=>{const li=e.target.closest('[data-say]');if(li)sayJa(li)});
-$('jpList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.say){e.preventDefault();sayJa(e.target)}});
-if(window.speechSynthesis&&speechSynthesis.getVoices)try{speechSynthesis.getVoices()}catch(e){}   // 목소리 목록을 미리 불러 둬요
 function renderEdit(){
   $('tabs').innerHTML=WD.map((w,i)=>'<button type="button" data-tab="'+i+'" aria-pressed="'+(i===edDay)+'">'+w+'요일</button>').join('');
   const list=Store.base(edDay);
@@ -587,7 +550,7 @@ function renderHome(){$('homeDate').textContent=longDate(todayStr())}
 /* ---------- 메모장 ---------- */
 const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const ampm=t=>{const[h,m]=String(t||'').split(':').map(Number);if(isNaN(h))return '';return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+pad(m)};
-let mDays=30,mOpen=null,mQuery='',editId=null,mAsk=null;
+let mDays=30,mOpen=null,mQuery='',editId=null;
 const DRAFT='dadTodo.memoDraft';
 const getDraft=()=>{try{return JSON.parse(localStorage.getItem(DRAFT)||'null')}catch(e){return null}};
 const setDraft=v=>{try{v?localStorage.setItem(DRAFT,JSON.stringify(v)):localStorage.removeItem(DRAFT)}catch(e){}};
@@ -611,9 +574,7 @@ function renderMemo(){
       (rows.length?rows.map(x=>{
         const open=mOpen===x.id,first=previewMemo(x.t);
         return '<button type="button" class="mrow'+(open?' open':'')+'" data-m="'+esc(x.id)+'"><div class="mline"><span class="mt">'+esc(first)+'</span><time>'+esc(ampm(x.tm))+'</time></div>'+
-          (open?'<div class="mfull">'+esc(x.t)+'</div><div class="mbtns">'+(mAsk===x.id
-            ?'<div class="mask">이 메모를 지울까요?</div><span class="mok" role="button" data-delok="'+esc(x.id)+'">지우기</span><span class="mno" role="button" data-delno="1">그대로 두기</span>'
-            :'<span class="mfix" role="button" data-fix="'+esc(x.id)+'">고치기</span><span class="mdel" role="button" data-del="'+esc(x.id)+'">지우기</span>')+'</div>':'')+'</button>';
+          (open?'<div class="mfull">'+esc(x.t)+'</div><span class="mfix" role="button" data-fix="'+esc(x.id)+'">고치기</span>':'')+'</button>';
       }).join(''):'<div class="mnone">아직 적은 메모가 없어요. 아래 연필을 눌러 적어 보세요.</div>')+'</section>';
   }).join('');
   if(!q&&days.length>shown.length)html+='<button type="button" class="more" id="mMore">지난 메모 더 보기</button>';
@@ -621,12 +582,9 @@ function renderMemo(){
   $('memoList').innerHTML=html;
 }
 $('memoList').addEventListener('click',e=>{
-  const fx=e.target.closest('[data-fix]');if(fx){mAsk=null;openEditor(fx.dataset.fix);return}
-  const dl=e.target.closest('[data-del]');if(dl){mAsk=dl.dataset.del;renderMemo();return}      // 지우기는 한 번 더 물어봐요
-  if(e.target.closest('[data-delno]')){mAsk=null;renderMemo();return}
-  const ok=e.target.closest('[data-delok]');if(ok){Store.removeMemo(ok.dataset.delok);mAsk=null;mOpen=null;renderMemo();toast('지웠어요');return}
+  const fx=e.target.closest('[data-fix]');if(fx){openEditor(fx.dataset.fix);return}
   if(e.target.id==='mMore'){mDays+=30;renderMemo();return}
-  const r=e.target.closest('[data-m]');if(r){mOpen=mOpen===r.dataset.m?null:r.dataset.m;mAsk=null;renderMemo()}
+  const r=e.target.closest('[data-m]');if(r){mOpen=mOpen===r.dataset.m?null:r.dataset.m;renderMemo()}
 });
 $('mFind').onclick=()=>{const b=$('mSearchBar');b.hidden=!b.hidden;if(!b.hidden)$('mQ').focus();else{mQuery='';$('mQ').value='';renderMemo()}};
 $('mQ').addEventListener('input',e=>{mQuery=e.target.value;renderMemo()});
