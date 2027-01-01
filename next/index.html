@@ -51,6 +51,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.45 var(--kr)
 .jp .say{cursor:pointer;border-radius:10px;padding:6px 8px;margin:0 -8px}
 .jp .say .ja::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.35em;vertical-align:-.05em;opacity:.55;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat}
 .jp .jphint{font-size:17px;color:var(--soft);margin:0 0 4px}
+.jp .qmic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:12px;background:#55363a;color:#fff;font-size:21px;font-weight:700}
+.jp .qmic svg{width:28px;height:28px;fill:currentColor}
+.jp .qmic.on{background:#e91e63}
+.jp .qtools{display:flex;justify-content:flex-end;margin-top:8px}
+.jp .qpick,.jp .qagain{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:2px solid #b8c79a;border-radius:10px;font-size:17px;color:#55363a}
+.jp .qheard{font-size:17px;color:var(--soft);margin-bottom:4px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -526,11 +532,18 @@ const slotOpts=k=>SLOTS.map(s=>'<option value="'+s.k+'"'+(s.k===k?' selected':''
 const flash=m=>{$('saved').textContent=m;clearTimeout(savedT);savedT=setTimeout(()=>$('saved').textContent='',2500)};
 
 /* 오늘의 일본어: 처음엔 접어 두고, 누르면 펼쳐요. 문장을 누르면 폰의 일본어 목소리로 읽어 줘요 (목소리가 없으면 조용히 넘어가요) */
-let jpOpen=false,jpQ=null;
+let jpOpen=false,jpQ=null,jrec=null,jListen=-1;
 const canSay=()=>'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-/* 고르기 문제: 한국어 뜻을 보여 주고 일본어 두 개 중 고르게 해요. 틀린 보기는 다른 날 문장에서 가져와요. 점수는 없어요 */
+const JSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* 오늘의 일본어: 한국어 뜻을 보고 일본어로 말해 보기 (너그럽게 봐요).
+   막히면 "모르겠어요"를 눌러 두 개 중 고르기로 바꿀 수 있어요. 말하기가 안 되는 폰은 고르기만 나와요. 점수는 없어요 */
 function jpCard(x){const say=canSay();
   return '<div'+(say?' class="say" role="button" tabindex="0" data-say="'+esc(x[0])+'" aria-label="'+esc(x[0])+' 듣기"':'')+'><div class="ja" lang="ja">'+esc(x[0])+'</div><div class="yo" lang="ja">'+esc(x[1])+'</div><div class="ko">'+esc(x[2])+'</div></div>'}
+const kanaNorm=t=>String(t||'').normalize('NFKC').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s、。，．,.!！?？「」『』・〜~ー\-]/g,'');
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>{a=kanaNorm(a);b=kanaNorm(b);if(!a||!b)return 0;return 1-lev(a,b)/Math.max(a.length,b.length)};
+function judge(heard,x){let best=0;(heard||[]).forEach(h=>{best=Math.max(best,sim(h,x[0]),sim(h,x[1]))});return best>=.8?'ok':best>=.5?'near':'miss'}
 function renderJp(jp){
   const key=JSON.stringify(jp);
   if(!jpQ||jpQ.key!==key){
@@ -540,15 +553,33 @@ function renderJp(jp){
       const pool=others.length?others:jp.filter((_,j)=>j!==i).map(y=>y[0]);
       const wrong=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
       const opts=wrong?(Math.random()<.5?[x[0],wrong]:[wrong,x[0]]):null;
-      return {x,opts,ans:opts?null:'skip'};
+      return {x,opts,mode:JSR?'say':'pick',ans:(JSR||opts)?null:'skip',heard:''};
     })};
   }
+  const MSG={ok:'잘 말씀하셨어요',near:'거의 맞았어요',miss:'이렇게 말해요',pok:'잘 고르셨어요',pmiss:'이 문장이었어요'};
   const html=jpQ.items.map((q,i)=>{
-    if(q.ans)return '<li class="q">'+(q.ans==='ok'?'<div class="qmsg">잘 고르셨어요</div>':q.ans==='miss'?'<div class="qmsg">이 문장이었어요</div>':'')+jpCard(q.x)+'</li>';
+    if(q.ans)return '<li class="q">'+(MSG[q.ans]?'<div class="qmsg">'+MSG[q.ans]+'</div>':'')+(q.heard?'<div class="qheard">들은 말: <span lang="ja">'+esc(q.heard)+'</span></div>':'')+jpCard(q.x)+
+      (q.mode==='say'&&JSR?'<div class="qtools"><span class="qagain" role="button" data-again="'+i+'">다시 말해 보기</span></div>':'')+'</li>';
+    if(q.mode==='say')return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><button type="button" class="qmic'+(jListen===i?' on':'')+'" data-mic="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>'+(jListen===i?'듣고 있어요…':'누르고 일본어로 말하기')+'</button>'+
+      (q.opts?'<div class="qtools"><span class="qpick" role="button" data-pick="'+i+'">모르겠어요 (둘 중 고르기)</span></div>':'')+'</li>';
     return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><div class="qopts">'+q.opts.map((o,k)=>'<button type="button" class="qo" lang="ja" data-qi="'+i+'" data-qk="'+k+'">'+esc(o)+'</button>').join('')+'</div></li>';
   }).join('');
-  $('jpList').innerHTML=(jpQ.items.some(q=>!q.ans)?'<li class="jphint">최근에 나눈 이야기예요. 뜻에 맞는 일본어를 골라 보세요.</li>':'')+html;
+  const left=jpQ.items.some(q=>!q.ans);
+  $('jpList').innerHTML=(left?'<li class="jphint">최근에 나눈 이야기예요. '+(JSR?'뜻을 보고 일본어로 말해 보세요.':'뜻에 맞는 일본어를 골라 보세요.')+'</li>':'')+html;
   $('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');
+}
+function jpSpeakAt(i){const card=$('jpList').querySelectorAll('.q')[i];const sy=card&&card.querySelector('[data-say]');if(sy)sayJa(sy)}
+function listenJa(i){
+  if(!JSR||!jpQ)return;const q=jpQ.items[i];if(!q)return;
+  if(jrec){try{jrec.abort()}catch(e){}jrec=null;if(jListen===i){jListen=-1;renderJp(Store.japanese(sel));return}}
+  try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+  const r=new JSR();r.lang='ja-JP';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
+  let got=false;
+  r.onresult=e=>{got=true;const res=e.results[0],alts=Array.from({length:res.length},(_,k)=>res[k].transcript);q.heard=alts[0]||'';q.ans=judge(alts,q.x)};
+  r.onerror=()=>{};
+  r.onend=()=>{jrec=null;jListen=-1;renderJp(Store.japanese(sel));if(got)jpSpeakAt(i)};   // 말이 끝나면 맞는 문장을 읽어 줘요
+  jrec=r;jListen=i;renderJp(Store.japanese(sel));
+  try{r.start()}catch(e){jrec=null;jListen=-1;q.mode=q.opts?'pick':'say';renderJp(Store.japanese(sel))}
 }
 $('jpTog').onclick=()=>{jpOpen=!jpOpen;$('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');if(!jpOpen&&window.speechSynthesis)speechSynthesis.cancel()};
 function sayJa(li){
@@ -564,11 +595,13 @@ function sayJa(li){
   }catch(e){}
 }
 $('jpList').addEventListener('click',e=>{
+  const m=e.target.closest('[data-mic]');if(m){listenJa(+m.dataset.mic);return}
+  const pk=e.target.closest('[data-pick]');if(pk&&jpQ){if(jrec){try{jrec.abort()}catch(_){}}const q=jpQ.items[+pk.dataset.pick];if(q){q.mode='pick';renderJp(Store.japanese(sel))}return}
+  const ag=e.target.closest('[data-again]');if(ag&&jpQ){const q=jpQ.items[+ag.dataset.again];if(q){q.ans=null;q.heard='';q.mode='say';renderJp(Store.japanese(sel))}return}
   const b=e.target.closest('[data-qi]');
   if(b&&jpQ){const q=jpQ.items[+b.dataset.qi];if(!q||q.ans)return;
-    q.ans=q.opts[+b.dataset.qk]===q.x[0]?'ok':'miss';
-    renderJp(Store.japanese(sel));
-    const card=$('jpList').querySelectorAll('.q')[+b.dataset.qi];const sy=card&&card.querySelector('[data-say]');if(sy)sayJa(sy);   // 고르면 맞는 문장을 읽어 줘요
+    q.ans=q.opts[+b.dataset.qk]===q.x[0]?'pok':'pmiss';
+    renderJp(Store.japanese(sel));jpSpeakAt(+b.dataset.qi);   // 고르면 맞는 문장을 읽어 줘요
     return}
   const li=e.target.closest('[data-say]');if(li)sayJa(li)});
 $('jpList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.say){e.preventDefault();sayJa(e.target)}});
