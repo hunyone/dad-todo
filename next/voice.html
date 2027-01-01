@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소리 점검</title>
+<style>body{font-family:sans-serif;margin:0;padding:18px;background:#fffdf0;color:#333;font-size:19px;line-height:1.5}
+h1{font-size:24px;margin:0 0 12px}button{display:block;width:100%;min-height:60px;margin:10px 0;font-size:21px;border:0;border-radius:12px;background:#55363a;color:#fff}
+#log{white-space:pre-wrap;background:#f1efe0;border-radius:10px;padding:12px;font-size:16px;min-height:120px}</style></head>
+<body>
+<h1>폰 소리 점검</h1>
+<p>아래 버튼을 차례로 눌러 보고, 맨 아래 글을 사진 찍어 보내 주세요.</p>
+<button id="ko">한국어로 읽기</button>
+<button id="ja">일본어로 읽기</button>
+<div id="log">점검 중…</div>
+<script>
+const log=m=>{document.getElementById('log').textContent+='\n'+m};
+document.getElementById('log').textContent='';
+const ss=window.speechSynthesis;
+log('읽기 기능: '+(ss&&window.SpeechSynthesisUtterance?'있음':'없음'));
+log('브라우저: '+navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90));
+function voices(){const vs=(ss&&ss.getVoices())||[];const ja=vs.filter(v=>/^ja/i.test(String(v.lang).replace('_','-')));const ko=vs.filter(v=>/^ko/i.test(String(v.lang).replace('_','-')));
+  log('목소리 수: '+vs.length+' / 한국어 '+ko.length+' / 일본어 '+ja.length+(ja.length?' ('+ja.map(v=>v.name+(v.localService?'':' 온라인')).join(', ')+')':''));return {vs,ja,ko}}
+voices();if(ss&&ss.addEventListener)ss.addEventListener('voiceschanged',()=>{log('목소리 목록이 새로 들어왔어요');voices()});
+function say(text,lang,pick){
+  if(!ss){log('읽기 기능이 없어요');return}
+  const {ja,ko}=voices();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.9;const v=(pick==='ja'?ja:ko)[0];if(v)u.voice=v;
+  let st=false;u.onstart=()=>{st=true;log(lang+' 시작했어요'+(v?' ('+v.name+')':''))};u.onend=()=>log(lang+' 끝났어요');u.onerror=e=>log(lang+' 오류: '+(e.error||'알 수 없음'));
+  try{ss.cancel();ss.resume&&ss.resume()}catch(e){}
+  ss.speak(u);log(lang+' 읽기를 보냈어요 (말하는 중: '+ss.speaking+', 기다리는 중: '+ss.pending+')');
+  setTimeout(()=>{if(!st)log(lang+' 3초가 지나도 시작을 안 했어요')},3000);
+}
+document.getElementById('ko').onclick=()=>say('안녕하세요. 소리 점검입니다.','ko-KR','ko');
+document.getElementById('ja').onclick=()=>say('中華料理を食べました。','ja-JP','ja');
+</script></body></html>
