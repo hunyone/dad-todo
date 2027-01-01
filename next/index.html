@@ -34,6 +34,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.45 var(--kr)
 .jp .ja{font-family:var(--jp);font-size:clamp(24px,4.6vw,30px);font-weight:700;line-height:1.3}
 .jp .yo{font-family:var(--jp);font-size:18px;color:var(--soft)}
 .jp .ko{font-size:20px}
+.jp h2{margin:0}
+.jptog{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.jpar{font-size:30px;line-height:1;transition:transform .2s}
+.jptog[aria-expanded="true"] .jpar{transform:rotate(90deg)}
+.jp ol{margin-top:10px}
+.jp li.say{cursor:pointer;border-radius:10px;padding:6px 8px;margin:0 -8px}
+.jp li.say .ja::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.35em;vertical-align:-.05em;opacity:.55;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z'/%3E%3C/svg%3E") center/contain no-repeat}
+.jp li.now{background:rgba(120,160,60,.18)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -296,7 +304,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
         </div>
         <button type="button" id="next" aria-label="다음날">›</button>
       </div>
-      <section class="jp" id="jpBox" hidden><h2>오늘의 일본어</h2><ol id="jpList"></ol></section>
+      <section class="jp" id="jpBox" hidden><h2><button type="button" class="jptog" id="jpTog" aria-expanded="false" aria-controls="jpList">오늘의 일본어<span class="jpar" aria-hidden="true">›</span></button></h2><ol id="jpList" hidden></ol></section>
       <div class="prog" id="prog"><i id="progBar"></i><span id="progTxt"></span></div>
       <div id="lists"><div class="empty">불러오는 중…</div></div>
       <div class="space"></div>
@@ -452,7 +460,9 @@ function render(){
 
   const jp=Store.japanese(sel);
   $('jpBox').hidden=!jp.length;
-  $('jpList').innerHTML=jp.map(([ja,yo,ko])=>'<li><div class="ja" lang="ja">'+esc(ja)+'</div><div class="yo" lang="ja">'+esc(yo)+'</div><div class="ko">'+esc(ko)+'</div></li>').join('');
+  const canSay='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+  $('jpList').innerHTML=jp.map(([ja,yo,ko])=>'<li'+(canSay?' class="say" role="button" tabindex="0" data-say="'+esc(ja)+'" aria-label="'+esc(ja)+' 듣기"':'')+'><div class="ja" lang="ja">'+esc(ja)+'</div><div class="yo" lang="ja">'+esc(yo)+'</div><div class="ko">'+esc(ko)+'</div></li>').join('');
+  $('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');
 
   const it=itemsFor(sel),c=Store.checks(sel);
   const done=it.filter(x=>c[x.id]).length;
@@ -508,6 +518,24 @@ let edDay=new Date().getDay(),savedT,askRm=null;
 const slotOpts=k=>SLOTS.map(s=>'<option value="'+s.k+'"'+(s.k===k?' selected':'')+'>'+s.name+'</option>').join('');
 const flash=m=>{$('saved').textContent=m;clearTimeout(savedT);savedT=setTimeout(()=>$('saved').textContent='',2500)};
 
+/* 오늘의 일본어: 처음엔 접어 두고, 누르면 펼쳐요. 문장을 누르면 폰의 일본어 목소리로 읽어 줘요 (목소리가 없으면 조용히 넘어가요) */
+let jpOpen=false;
+$('jpTog').onclick=()=>{jpOpen=!jpOpen;$('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');if(!jpOpen&&window.speechSynthesis)speechSynthesis.cancel()};
+function sayJa(li){
+  try{
+    const ss=window.speechSynthesis;if(!ss)return;
+    const vs=ss.getVoices()||[],ja=vs.find(v=>/^ja/i.test(v.lang));
+    if(vs.length&&!ja)return;                 // 일본어 목소리가 없는 폰
+    ss.cancel();
+    const u=new SpeechSynthesisUtterance(li.dataset.say);u.lang='ja-JP';u.rate=0.85;if(ja)u.voice=ja;
+    document.querySelectorAll('.jp li.now').forEach(x=>x.classList.remove('now'));li.classList.add('now');
+    u.onend=u.onerror=()=>li.classList.remove('now');
+    ss.speak(u);
+  }catch(e){}
+}
+$('jpList').addEventListener('click',e=>{const li=e.target.closest('[data-say]');if(li)sayJa(li)});
+$('jpList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.say){e.preventDefault();sayJa(e.target)}});
+if(window.speechSynthesis&&speechSynthesis.getVoices)try{speechSynthesis.getVoices()}catch(e){}   // 목소리 목록을 미리 불러 둬요
 function renderEdit(){
   $('tabs').innerHTML=WD.map((w,i)=>'<button type="button" data-tab="'+i+'" aria-pressed="'+(i===edDay)+'">'+w+'요일</button>').join('');
   const list=Store.base(edDay);
