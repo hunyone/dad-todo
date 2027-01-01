@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="look2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6eedb">
+<meta name="theme-color" content="#55363a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -116,15 +116,171 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .erow{grid-template-columns:minmax(0,1fr) 78px 58px}.erow input{font-size:18px;padding:0 12px}
 .tabs button{font-size:14px;min-height:52px}
 }
+
+/* 첫 화면 */
+.home .big{display:block;text-align:center;padding:26px 16px 22px;border-bottom:3px solid var(--g)}
+.home .big b{display:block;font-size:clamp(32px,7vw,46px);color:var(--ink);line-height:1.15}
+.home .big span{display:block;margin-top:6px;font-size:21px;color:var(--soft)}
+.home nav{display:grid;gap:16px;padding:22px 18px}
+.home nav a{display:flex;align-items:center;justify-content:space-between;min-height:118px;padding:0 26px;border:3px solid var(--g);background:var(--paper);color:var(--g);text-decoration:none;font-size:clamp(32px,7vw,42px);font-weight:700}
+.home nav a::after{content:"›";font-size:48px;font-weight:400}
+.home nav a small{display:block;font-size:18px;color:var(--soft);font-weight:400;margin-top:4px}
+.home nav a:active{background:var(--g);color:var(--on)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{flex:1}
+.homebtn{min-height:48px;padding:0 14px;border:2px solid var(--g);background:none;color:var(--g);font-size:18px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+/* 메모장 */
+.mtools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:3px solid var(--g)}
+.mtools>*{min-height:64px;border:0;background:none;color:var(--g);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+.mtools>*:first-child{border-right:3px solid var(--g)}
+.mtools input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.mtools svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4}
+.msearch{display:flex;gap:0;border-bottom:3px solid var(--g)}
+.msearch input{flex:1;border:0;background:none;padding:0 18px;min-height:64px;font-size:21px}
+.msearch button{border:0;border-left:2px solid var(--gl);background:none;color:var(--soft);min-width:84px;font-size:17px}
+.mhint{padding:10px 20px;color:var(--soft);font-size:17px;border-bottom:2px solid var(--gl)}
+.mday{scroll-margin-top:10px}
+.mday h2{margin:0;padding:14px 20px 10px;font-size:clamp(23px,4.6vw,28px);font-weight:700;color:var(--ink);background:light-dark(#f7f1e2,#2a2822);border-bottom:2px solid var(--gl);display:flex;align-items:baseline;gap:10px}
+.mday h2 small{font-size:17px;color:var(--on);background:var(--g);padding:2px 10px;font-weight:700}
+.mday.flash h2{background:light-dark(#e6efdf,#2f3a2f)}
+.mrow{display:block;width:100%;text-align:left;border:0;border-bottom:2px solid var(--gl);background:none;padding:16px 20px;min-height:76px}
+.mline{display:flex;align-items:center;gap:14px}
+.mline .mt{flex:1;font-size:clamp(22px,4.4vw,27px);font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mline time{flex:none;font-size:18px;color:var(--soft)}
+.mrow.open .mt{white-space:normal}
+.mfull{margin-top:10px;font-size:21px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
+.mfix{margin-top:12px;min-height:48px;padding:0 18px;border:2px solid var(--g);background:none;color:var(--g);font-size:18px;font-weight:700}
+.mnone{padding:16px 20px;color:var(--soft);font-size:19px;border-bottom:2px solid var(--gl)}
+.more{border:0;border-top:2px solid var(--gl);background:none;color:var(--g);font-size:19px;font-weight:700;min-height:64px}
+.pen{position:fixed;right:max(18px,calc(50% - 392px));bottom:24px;width:84px;height:84px;border-radius:50%;border:0;background:var(--g);color:var(--on);box-shadow:0 4px 14px rgba(40,60,40,.35);display:flex;align-items:center;justify-content:center;z-index:5}
+.pen svg{width:38px;height:38px;fill:currentColor}
+.mpad{height:120px}
+.editor{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;justify-content:center;padding:10px}
+.editor .box{width:100%;max-width:820px;min-height:0}
+.editor .when{padding:16px 20px;font-size:22px;font-weight:700;color:var(--g);border-bottom:3px solid var(--g)}
+.editor textarea{flex:1;border:0;background:none;padding:18px 20px;font:inherit;font-size:24px;line-height:1.55;resize:none;min-height:240px;color:var(--ink)}
+.editor .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);border-top:3px solid var(--g)}
+.editor .row2 button{min-height:80px;border:0;font-size:24px;font-weight:700;background:none;color:var(--g)}
+.editor .row2 .go{background:var(--g);color:var(--on)}
+.editor .note2{padding:6px 20px 10px;color:var(--soft);font-size:15px}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;font-size:18px;z-index:20;max-width:90vw;text-align:center}
+@media(max-width:560px){.home nav a{min-height:100px;padding:0 20px}.pen{width:74px;height:74px;right:16px;bottom:18px}.mrow{padding:14px 16px}.mday h2{padding:12px 16px 8px}}
+
+/* 메모 세 칸 */
+.editor .box{overflow-y:auto}
+.nhint{margin:0;padding:14px 20px 4px;font-size:19px;color:var(--soft)}
+.f3{padding:10px 20px 6px}
+.f3 label{display:block;font-size:22px;font-weight:700;color:var(--g);margin-bottom:6px}
+.frow{display:flex;gap:10px;align-items:stretch}
+.frow textarea{flex:1;border:2px solid var(--gl);background:var(--paper);padding:12px 14px;font:inherit;font-size:23px;line-height:1.45;resize:none;color:var(--ink);min-height:60px}
+.frow textarea:focus{outline:0;border-color:var(--g)}
+.frow.big{padding:16px 20px;flex:1}.frow.big textarea{min-height:260px}
+#edOne{display:flex;flex:1}
+.mic{flex:none;width:64px;border:2px solid var(--g);background:var(--paper);color:var(--g);display:flex;align-items:center;justify-content:center}
+.mic::before{content:"";width:26px;height:26px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.mic.on{background:#e91e63;border-color:#e91e63;color:#fff}
+.micnote{min-height:1.4em;padding:2px 20px;font-size:18px;color:#ad1457;font-weight:700}
+.nudge{margin:6px 20px 10px;border:3px solid #e91e63;background:#fff0f5}
+.nudge p{margin:0;padding:14px 16px;font-size:21px;color:#1c1714;line-height:1.45}
+.nudge .row2{border-top:2px solid #e91e63}
+.nudge .row2 button{min-height:68px;font-size:21px}
+.mrow .mt .lb{color:var(--soft);font-weight:400}
+
+
+/* 첫 화면 큰 버튼: 가로로 꽉 차게, 위아래로 화면을 나눠 가져요 */
+.home .box{min-height:calc(100dvh - 32px)}
+.home nav{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px}
+.home nav a{flex:1;min-height:180px;justify-content:center;gap:18px;font-size:clamp(48px,13vw,76px);border-width:4px}
+.home nav a::after{font-size:64px}
+.home .space{display:none}
+@media(max-width:560px){.home nav a{min-height:150px;padding:0 16px}}
+/* ===== 메모 쓰기: 아버님 메모 앱 쓰기 화면 ===== */
+.paper{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#efeac5;max-width:820px;margin:0 auto}
+.pbar{flex:none;display:flex;align-items:center;gap:6px;background:#55363a;color:#fff;min-height:64px;padding:0 6px}
+.pbar button{width:56px;height:56px;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center}
+.pbar svg{width:30px;height:30px;fill:currentColor}
+.pwhen{flex:1;font-size:17px;color:#eadfd8;font-weight:400}
+.pmic svg{width:26px;height:26px}
+.pmic.on{background:#e91e63;border-radius:50%}
+.ptitle{flex:none;display:flex;align-items:center;background:#f0d9b5}
+.ptitle input{flex:1;border:0;background:none;padding:0 18px;min-height:64px;font:inherit;font-size:26px;font-weight:400;color:#1c1714}
+.ptitle input::placeholder{color:#b9a48a}
+.ptitle button{width:60px;height:60px;border:0;background:none;color:#1c1714;display:flex;align-items:center;justify-content:center}
+.ptitle svg{width:28px;height:28px;fill:currentColor}
+.pbody{flex:1;position:relative;display:flex;min-height:0}
+.pcount{position:absolute;right:14px;top:6px;font-size:17px;color:#1c1714;font-weight:400;pointer-events:none}
+.pbody textarea{flex:1;border:0;resize:none;padding:34px 18px 18px;font:inherit;font-weight:400;font-size:23px;line-height:46px;color:#1c1714;caret-color:#e91e63;
+ background:#efeac5 repeating-linear-gradient(to bottom,transparent 0,transparent 45px,#e2dcb4 45px,#e2dcb4 46px) 0 34px/100% 46px local}
+.pbody textarea:focus{outline:0}
+.pbody textarea::placeholder{color:#b3a77c;opacity:1}
+.paper .micnote{flex:none;background:#efeac5;padding:4px 18px}
+.paper .micnote:empty{display:none}
+.paper .nudge{flex:none;margin:0;border:0;border-top:3px solid #e91e63}
+/* ===== 또렷한 색 (아버님 메모 앱 색) ===== */
+:root.look2{--g:#55363a;--gl:#d8cfa6;--ink:#1c1714;--soft:#4e4540;--done:#a09a90;--on:#ffffff;--paper:#fffbea;--bg:#f6eedb;color-scheme:light}
+.look2 body{font-weight:700}
+.look2 .box{border-color:#55363a}
+.look2 header{background:#55363a;border-bottom-color:#55363a}
+.look2 header h1{color:#fff}
+.look2 header p{color:#eadfd8}
+.look2 .homebtn{border-color:#fff;color:#fff}
+.look2 .datebar{background:#d4e3a6;border-bottom-color:#55363a}
+.look2 .datebar>button{color:#55363a;font-weight:700}
+.look2 .mid label{color:#1c1714;font-weight:700}
+.look2 .mday h2{background:#d4e3a6;color:#1c1714;border-bottom-color:#b9c98a}
+.look2 .mday h2 small{background:#d81b60;color:#fff}
+.look2 .mday.flash h2{background:#c2d68a}
+.look2 .mrow,.look2 .mnone{background:#efebc9;border-bottom-color:#d8d1a8}
+.look2 .mline .mt{color:#1c1714}
+.look2 .mline time{color:#3a322d;font-weight:700}
+.look2 .pen{background:#e91e63;width:92px;height:92px;box-shadow:0 5px 16px rgba(120,20,60,.4)}
+.look2 .pen svg{width:42px;height:42px}
+.look2 .mtools{background:#d4e3a6;border-bottom-color:#55363a}
+.look2 .mtools>*{color:#55363a}
+.look2 .mtools>*:first-child{border-right-color:#55363a}
+.look2 .slot{background:#d4e3a6;color:#1c1714;font-size:19px}
+.look2 li{border-bottom-color:#d8d1a8}
+.look2 .tx{color:#1c1714}
+.look2 .ck span{border-color:#1c1714;border-width:4px}
+.look2 .ck[aria-checked=true] span{background:#55363a;border-color:#55363a}
+.look2 .jp{background:#f3f7e4}
+.look2 .home .big{background:#d4e3a6;border-bottom-color:#55363a}
+.look2 .home .big span{color:#3a322d}
+.look2 .home nav a{border-color:#55363a;color:#55363a;background:#efebc9}
+.look2 .home nav a:last-child{border-color:#e91e63;color:#ad1457}
+.look2 .addbar{border-top-color:#55363a}
+.look2 .addbar button{background:#55363a}
+.look2 .editor .when{background:#d4e3a6;color:#1c1714;border-bottom-color:#55363a}
+.look2 .editor .row2 .go{background:#e91e63}
+.look2 .toast{background:#55363a}
+.kbox{padding:22px 20px;background:#efebc9;border-bottom:2px solid #d8d1a8;font-size:20px;line-height:1.5}
+.kbox input{display:block;width:100%;box-sizing:border-box;font-size:24px;padding:12px;margin:14px 0;border:2px solid #55363a;border-radius:8px;background:#fff}
+.kbox button{display:block;width:100%;font-size:22px;padding:14px;border:0;border-radius:8px;background:#55363a;color:#fff}
+.kbox .kmsg{color:#c2185b;margin-top:10px;min-height:1.5em}
+.gate{padding-top:40px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="err" id="err" role="alert" hidden></div>
-  <!-- 아버님 화면 -->
-  <div id="viewDad">
+  <div id="gate" class="gate" hidden></div>
+  <!-- 첫 화면 -->
+  <div id="viewHome" class="home" hidden>
     <div class="box">
       <header><h1>오늘 할 일</h1></header>
+      <div class="big"><b id="homeDate">날짜</b><span>오늘</span></div>
+      <nav>
+        <a href="#todo">할 일<span></span></a>
+        <a href="#memo">메모장<span></span></a>
+      </nav>
+      <div class="space"></div>
+    </div>
+  </div>
+
+  <!-- 아버님 화면 -->
+  <div id="viewDad" hidden>
+    <div class="box">
+      <header class="top"><h1>오늘 할 일</h1><a class="homebtn" href="#">처음으로</a></header>
       <div class="datebar">
         <button type="button" id="prev" aria-label="전날">‹</button>
         <div class="mid">
@@ -146,6 +302,40 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
     <div class="foot"><span>체크하면 가족 모두에게 같이 보여요.</span><a href="#edit">가족용 편집</a></div>
   </div>
 
+
+  <!-- 메모장 (#memo) -->
+  <div id="viewMemo" hidden>
+    <div class="box">
+      <header class="top"><h1>메모장</h1><a class="homebtn" href="#">처음으로</a></header>
+      <div class="mtools">
+        <button type="button" id="mFind"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>찾기</button>
+        <label><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>날짜로 가기<input type="date" id="mDate" aria-label="날짜로 가기"></label>
+      </div>
+      <div class="msearch" id="mSearchBar" hidden>
+        <input type="search" id="mQ" data-live placeholder="찾을 글자" autocomplete="off" aria-label="찾을 글자">
+        <button type="button" id="mQx">지우기</button>
+      </div>
+      <div id="memoList"><div class="empty">불러오는 중…</div></div>
+      <div class="mpad"></div>
+    </div>
+    <button type="button" class="pen" id="pen" aria-label="오늘 메모 쓰기"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+  </div>
+
+  <!-- 메모 쓰기 (아버님 메모 앱 쓰기 화면과 같은 모양) -->
+  <div class="paper" id="editor" hidden>
+    <div class="pbar">
+      <button type="button" id="edBack" aria-label="저장하고 나가기"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+      <span class="pwhen" id="edWhen"></span>
+      <button type="button" class="pmic" id="edMic" aria-label="말로 적기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+    </div>
+    <div class="ptitle"><input type="text" id="edTitle" data-live maxlength="80" placeholder="제목없음" aria-label="제목"><button type="button" id="edTitleX" aria-label="제목 지우기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+    <div class="pbody">
+      <span class="pcount" id="edCount">0, 1</span>
+      <textarea id="memoText" data-live maxlength="2000" placeholder="누구랑, 어디서, 무엇을 할 건지 적으세요" aria-label="메모 내용"></textarea>
+    </div>
+    <div class="micnote" id="micNote" aria-live="polite"></div>
+  </div>
+
   <!-- 가족용 편집 화면 (#edit) -->
   <div id="viewEdit" class="ed" hidden>
     <div class="box">
@@ -160,7 +350,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
         <button type="submit">＋ 추가</button>
       </form>
       <div class="saved" id="saved" aria-live="polite"></div>
-      <button type="button" class="back" id="backBtn">아버님 화면으로</button>
+      <button type="button" class="back" id="backBtn">할 일 화면으로</button>
     </div>
   </div>
 </div>
@@ -190,23 +380,34 @@ const nowSlot=()=>{const h=new Date().getHours();return h<12?'m':h<17?'l':'e'};
    data.once  = 그날만 넣은 할 일                     ← 시트 "날짜별추가"
    data.checks= 날짜별 체크 기록                       ← 시트 "체크기록"
    data.jp    = 날짜별 오늘의 일본어                   ← 시트 "오늘의일본어" */
+/* 비밀 글자: 처음 한 번 넣으면 이 폰이 기억해요 (코드나 깃허브에는 없어요) */
+const KEY='dadTodo.key';
+const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+const setKey=v=>{try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}};
 const Store={
+  locked:false,
   data:{checks:{},once:{},base:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},jp:{}},
   ready:false,
   load(done){
-    fetch(API+'?api=all',{cache:'no-store'})
+    fetch(API+'?api=all&key='+encodeURIComponent(getKey()),{cache:'no-store'})
       .then(r=>r.json())
-      .then(d=>{if(!d||d.error||!d.base)throw new Error('load');this.data=d;this.ready=true;hideErr();done&&done()})
+      .then(d=>{if(d&&d.locked){this.locked=true;hideErr();done&&done();return}
+        if(!d||d.error||!d.base)throw new Error('load');this.locked=false;this.data=d;this.ready=true;hideErr();done&&done()})
       .catch(()=>showErr('할 일을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
   },
   /* 바꾼 것은 차례대로 하나씩 보내요 (빨리 두 번 눌러도 순서가 섞이지 않게) */
   queue:Promise.resolve(),
   persist(change){
     if(change.type==='init')return;
-    this.queue=this.queue.then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(change)})
+    this.queue=this.queue.then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...change,key:getKey()})})
       .then(r=>r.json())
-      .then(r=>{if(!r||!r.ok)throw new Error('save')}))
-      .catch(()=>{showErr('저장이 안 됐어요. 한 번 더 해 주세요.');this.load(refresh)});
+      .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error==='key'?'key':'save')}))
+      .catch(err=>{
+        if(change.type==='addMemo'||change.type==='updateMemo'){   // 메모는 적던 글을 살려 둬요
+          setDraft({id:change.type==='updateMemo'?change.id:null,title:'',body:change.type==='addMemo'?change.item.t:change.t});
+          showErr(err&&err.message==='key'?'메모장 비밀 글자가 맞지 않아 저장이 안 됐어요.':'메모가 저장이 안 됐어요. 다시 쓰기를 누르면 적던 글이 그대로 있어요.');
+        }else showErr('저장이 안 됐어요. 한 번 더 해 주세요.');
+        this.load(refresh)});
   },
   japanese(ds){const jp=this.data.jp||{},k=Object.keys(jp).filter(d=>d<=ds).sort().pop();return k?jp[k]:[]},
   checks(ds){return this.data.checks[ds]||{}},
@@ -219,6 +420,9 @@ const Store={
   addBase(dows,item){for(const d of dows)this.base(d).push({...item});this.persist({type:'addBase',dows,item})},
   updateBase(dow,id,patch){const x=this.base(dow).find(x=>x.id===id);if(x){Object.assign(x,patch);this.persist({type:'updateBase',dow,id,patch})}},
   removeBase(dow,id){this.data.base[dow]=this.base(dow).filter(x=>x.id!==id);this.persist({type:'removeBase',dow,id})},
+  memos(){return this.data.memos||[]},
+  addMemo(item){(this.data.memos=this.data.memos||[]).push(item);this.persist({type:'addMemo',item})},
+  updateMemo(id,t){const x=this.memos().find(x=>x.id===id);if(x){x.t=t;this.persist({type:'updateMemo',id,t})}},
   baseDays(id){return [0,1,2,3,4,5,6].filter(d=>this.base(d).some(x=>x.id===id))},
   removeBaseAll(id){for(let d=0;d<7;d++)this.data.base[d]=this.base(d).filter(x=>x.id!==id);this.persist({type:'removeBaseAll',id})}
 };
@@ -336,29 +540,185 @@ $('edForm').addEventListener('submit',e=>{
   Store.addBase(all?[0,1,2,3,4,5,6]:[edDay],{id:newId(),s:$('edSlot').value,t});
   $('edNew').value='';renderEdit();flash(all?'모든 요일에 넣었어요':WD[edDay]+'요일에 넣었어요');
 });
-$('backBtn').onclick=()=>{location.hash='';show()};
+$('backBtn').onclick=()=>{location.hash='#todo'};
 
-/* ---------- 화면 고르기 (#edit = 가족용) ---------- */
+
+/* ---------- 첫 화면 ---------- */
+const longDate=ds=>{const d=parse(ds);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일'};
+function renderHome(){$('homeDate').textContent=longDate(todayStr())}
+
+/* ---------- 메모장 ---------- */
+const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const ampm=t=>{const[h,m]=String(t||'').split(':').map(Number);if(isNaN(h))return '';return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+pad(m)};
+let mDays=30,mOpen=null,mQuery='',editId=null;
+const DRAFT='dadTodo.memoDraft';
+const getDraft=()=>{try{return JSON.parse(localStorage.getItem(DRAFT)||'null')}catch(e){return null}};
+const setDraft=v=>{try{v?localStorage.setItem(DRAFT,JSON.stringify(v)):localStorage.removeItem(DRAFT)}catch(e){}};
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+function renderMemo(){
+  $('pen').hidden=!Store.data.memos;
+  if(Store.data.memoLocked==='key'){$('memoList').innerHTML=keyBox('메모장을 열려면 비밀 글자를 한 번 넣어 주세요. 이 폰이 기억해서 다음부터는 그냥 열려요.');return}
+  if(!Store.data.memos){$('memoList').innerHTML='<div class="mnone">메모장을 준비하고 있어요. 조금 뒤에 다시 열어 주세요.</div>';return}
+  const t=todayStr(),q=mQuery.trim();
+  let list=Store.memos().slice();
+  if(q)list=list.filter(x=>x.t.includes(q));
+  const by={};list.forEach(x=>(by[x.d]=by[x.d]||[]).push(x));
+  let days=Object.keys(by).sort().reverse();
+  if(!q&&!by[t])days.unshift(t);
+  const shown=q?days:days.slice(0,mDays);
+  let html=q?'<div class="mhint">"'+esc(q)+'" 찾은 메모 '+list.length+'개</div>':'';
+  html+=shown.map(ds=>{
+    const rows=(by[ds]||[]).sort((a,b)=>a.tm<b.tm?-1:1);
+    return '<section class="mday" id="d'+ds+'"><h2>'+esc(longDate(ds))+(ds===t?'<small>오늘</small>':'')+'</h2>'+
+      (rows.length?rows.map(x=>{
+        const open=mOpen===x.id,first=previewMemo(x.t);
+        return '<button type="button" class="mrow'+(open?' open':'')+'" data-m="'+esc(x.id)+'"><div class="mline"><span class="mt">'+esc(first)+'</span><time>'+esc(ampm(x.tm))+'</time></div>'+
+          (open?'<div class="mfull">'+esc(x.t)+'</div><span class="mfix" role="button" data-fix="'+esc(x.id)+'">고치기</span>':'')+'</button>';
+      }).join(''):'<div class="mnone">아직 적은 메모가 없어요. 아래 연필을 눌러 적어 보세요.</div>')+'</section>';
+  }).join('');
+  if(!q&&days.length>shown.length)html+='<button type="button" class="more" id="mMore">지난 메모 더 보기</button>';
+  if(q&&!list.length)html+='<div class="mnone">찾는 글자가 들어간 메모가 없어요.</div>';
+  $('memoList').innerHTML=html;
+}
+$('memoList').addEventListener('click',e=>{
+  const fx=e.target.closest('[data-fix]');if(fx){openEditor(fx.dataset.fix);return}
+  if(e.target.id==='mMore'){mDays+=30;renderMemo();return}
+  const r=e.target.closest('[data-m]');if(r){mOpen=mOpen===r.dataset.m?null:r.dataset.m;renderMemo()}
+});
+$('mFind').onclick=()=>{const b=$('mSearchBar');b.hidden=!b.hidden;if(!b.hidden)$('mQ').focus();else{mQuery='';$('mQ').value='';renderMemo()}};
+$('mQ').addEventListener('input',e=>{mQuery=e.target.value;renderMemo()});
+$('mQx').onclick=()=>{mQuery='';$('mQ').value='';$('mSearchBar').hidden=true;renderMemo()};
+$('mDate').onclick=e=>{try{e.target.showPicker()}catch(_){}};
+$('mDate').onchange=e=>{
+  const ds=e.target.value;if(!ds)return;
+  mQuery='';$('mQ').value='';$('mSearchBar').hidden=true;
+  const ms=Store.memos();
+  if(!ms.some(x=>x.d===ds)){toast(longDate(ds)+'에는 적은 메모가 없어요');return}
+  const older=new Set(ms.filter(x=>x.d>=ds).map(x=>x.d)).size;if(older>mDays)mDays=older;
+  renderMemo();
+  const el=document.getElementById('d'+ds);if(el){el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}
+};
+
+/* 메모 쓰기: 아버님 메모 앱과 같은 줄 공책 화면.
+   빈 공책에 흐린 글씨로 "누구랑, 어디서, 무엇을 할 건지 적으세요"가 보이고, 적기 시작하면 사라져요.
+   뒤로(←) 누르면 저장돼요. */
+const LABELS=['누구랑','어디서','뭐 했어요'];
+const STARTER=LABELS.map(l=>l+': ').join('\n');
+const LRE=/^(누구랑|어디서|뭐 했어요):\s*(.*)$/;
+/* 저장할 글: 제목(있으면 첫 줄) + 본문에서 빈 "누구랑:" 같은 줄은 빼기 */
+function composeMemo(title,body){
+  const lines=body.replace(/\r/g,'').split('\n').filter(l=>{const m=l.match(LRE);return m?m[2].trim():true});
+  const b=lines.join('\n').replace(/^\n+|\s+$/g,'');
+  const t=title.trim();
+  return t?(b?t+'\n'+b:t):b;
+}
+function labelVal(body,l){const x=body.split('\n').map(z=>z.match(LRE)).find(m=>m&&m[1]===l);return x?x[2].trim():''}
+/* 목록 한 줄: 제목이 있으면 제목, 없으면 "뭐 했어요 · 누구랑 · 어디서" */
+function previewMemo(t){
+  const lines=t.split('\n');
+  if(lines[0]&&!LRE.test(lines[0]))return lines[0];
+  const m={};lines.forEach(l=>{const k=l.match(LRE);if(k)m[k[1]]=k[2]});
+  const parts=[m['뭐 했어요'],m['누구랑'],m['어디서']].filter(Boolean);
+  return parts.join(' · ')||(lines.find(l=>l.trim())||'');
+}
+let nudged=false;
+function count(){const v=$('memoText').value;$('edCount').textContent=v.replace(/\n/g,'').length+', '+(v.split('\n').length)}
+function saveDraft(){setDraft({id:editId,title:$('edTitle').value,body:$('memoText').value})}
+function openEditor(id){
+  editId=id||null;nudged=false;stopMic();
+  const x=id&&Store.memos().find(m=>m.id===id);
+  const dr=getDraft();
+  $('micNote').textContent='';
+  let title='',body='';
+  if(dr&&(dr.id||null)===editId&&dr.body!=null){title=dr.title||'';body=dr.body}
+  else if(x){const ls=x.t.split('\n');if(ls[0]&&!LRE.test(ls[0])&&ls.length>1){title=ls[0];body=ls.slice(1).join('\n')}else body=x.t}
+  else body='';
+  $('edWhen').textContent=x?longDate(x.d)+' '+ampm(x.tm):longDate(todayStr())+' · 지금';
+  $('edTitle').value=title;$('memoText').value=body;count();
+  $('editor').hidden=false;
+  if(location.hash!=='#write')location.hash='#write';
+  const ta=$('memoText');ta.focus();
+}
+$('pen').onclick=()=>openEditor(null);
+$('editor').addEventListener('input',e=>{if(e.target.id==='memoText')count();saveDraft()});
+$('edTitleX').onclick=()=>{$('edTitle').value='';saveDraft();$('edTitle').focus()};
+function closeEditor(){stopMic();$('editor').hidden=true;if(location.hash==='#write')location.replace('#memo');renderMemo()}
+function doSave(){
+  stopMic();
+  const t=composeMemo($('edTitle').value,$('memoText').value);
+  if(!t.trim()){setDraft(null);closeEditor();return}      // 아무것도 안 적었으면 그냥 나가요
+  if(editId)Store.updateMemo(editId,t);
+  else Store.addMemo({id:newId(),d:todayStr(),tm:hm(),t});
+  setDraft(null);mOpen=null;closeEditor();toast('저장했어요');
+}
+/* 뒤로(←) = 저장하고 나가기 */
+$('edBack').onclick=()=>doSave();
+/* 휴대폰 뒤로 가기 버튼으로 나가도 적던 글은 남아요(다음에 열면 그대로) */
+
+/* 말로 적기: 크롬의 음성 인식. 글자가 커서 자리에 들어가요. 안 되는 폰이면 글자판 마이크 안내 */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recOn=false;
+function stopMic(){if(rec){try{rec.stop()}catch(e){}}rec=null;recOn=false;$('edMic').classList.remove('on')}
+$('edMic').onclick=()=>{
+  if(recOn){stopMic();$('micNote').textContent='';return}
+  const ta=$('memoText');
+  if(!SR){$('micNote').textContent='이 폰에서는 글자판의 마이크 모양을 눌러 말해 주세요.';ta.focus();return}
+  const at=document.activeElement===$('edTitle')?$('edTitle'):ta;
+  const pos=at.selectionStart!=null?at.selectionStart:at.value.length;
+  try{
+    rec=new SR();rec.lang='ko-KR';rec.interimResults=false;rec.continuous=false;recOn=true;$('edMic').classList.add('on');
+    $('micNote').textContent='듣고 있어요. 말씀하세요.';
+    rec.onresult=ev=>{const txt=Array.from(ev.results).map(r=>r[0].transcript).join(' ').trim();if(!txt)return;
+      const v=at.value,pre=v.slice(0,pos),post=v.slice(pos),sp=pre&&!/[\s:]$/.test(pre)?' ':'';
+      at.value=pre+sp+txt+post;const np=(pre+sp+txt).length;at.focus();at.setSelectionRange(np,np);at.dispatchEvent(new Event('input',{bubbles:true}))};
+    rec.onerror=ev=>{$('micNote').textContent=ev.error==='not-allowed'?'마이크 사용을 허락해 주셔야 해요. 글자판의 마이크 모양을 눌러도 돼요.':'잘 못 들었어요. 한 번 더 눌러 말씀해 주세요.'};
+    rec.onend=()=>{recOn=false;rec=null;$('edMic').classList.remove('on');if($('micNote').textContent==='듣고 있어요. 말씀하세요.')$('micNote').textContent=''};
+    rec.start();
+  }catch(err){stopMic();$('micNote').textContent='이 폰에서는 글자판의 마이크 모양을 눌러 말해 주세요.';ta.focus()}
+};
+
+/* ---------- 화면 고르기 ----------
+   (없음)=첫 화면, #todo=할 일, #memo=메모장, #edit=가족용 편집 */
+let keyNote='';
+function keyBox(m){return '<div class="kbox"><div>'+esc(m)+'</div><input id="keyIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="비밀 글자"><button type="button" id="keyGo">열기</button><div class="kmsg" id="keyMsg">'+esc(keyNote)+'</div></div>'}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='keyGo')tryKey()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='keyIn')tryKey()});
+function tryKey(){
+  const v=$('keyIn').value.trim();if(!v){$('keyIn').focus();return}
+  setKey(v);$('keyGo').disabled=true;$('keyMsg').textContent='여는 중…';
+  Store.load(()=>{
+    if(Store.locked||Store.data.memoLocked==='key'){setKey('');keyNote='비밀 글자가 맞지 않아요. 다시 넣어 주세요.';$('gate').innerHTML='';show(true);return}
+    keyNote='';show(true);
+  });
+}
 function show(keep){
-  const ed=location.hash==='#edit';
-  $('viewDad').hidden=ed;$('viewEdit').hidden=!ed;
-  if(ed)renderEdit();else render();
+  const h=location.hash;
+  $('gate').hidden=!Store.locked;
+  if(Store.locked){['viewHome','viewDad','viewMemo','viewEdit'].forEach(x=>$(x).hidden=true);$('pen').hidden=true;
+    if(!$('keyIn'))$('gate').innerHTML=keyBox('처음 한 번 비밀 글자를 넣어 주세요. 이 폰이 기억해서 다음부터는 그냥 열려요.');return}
+  $('gate').innerHTML='';
+  const v=h==='#edit'?'edit':h==='#todo'?'todo':(h==='#memo'||h==='#write')?'memo':'home';
+  if(h!=='#write'&&!$('editor').hidden){stopMic();$('editor').hidden=true;$('nudge').hidden=true}  // 휴대폰 뒤로 가기: 적던 글은 남겨 두고 닫아요
+  $('viewHome').hidden=v!=='home';$('viewDad').hidden=v!=='todo';$('viewMemo').hidden=v!=='memo';$('viewEdit').hidden=v!=='edit';
+  if(v==='edit')renderEdit();else if(v==='todo')render();else if(v==='memo')renderMemo();else renderHome();
   if(!keep)scrollTo(0,0);
 }
 addEventListener('hashchange',show);
 
 /* 자정이 지나면 오늘로 (글을 고치는 중이면 기다려요) */
 let last=todayStr();
-setInterval(()=>{const t=todayStr();if(t!==last){if(sel===last)sel=t;last=t;if(location.hash!=='#edit'&&!document.activeElement?.classList.contains('tx'))render()}},60000);
+setInterval(()=>{const t=todayStr();if(t!==last){if(sel===last)sel=t;last=t;if(!busy())show(true)}},60000);
 
 /* 다른 가족이 체크한 것도 보이게: 화면으로 돌아오면, 그리고 3분마다 다시 읽어요 (글을 고치는 중이면 기다려요) */
-function busy(){const a=document.activeElement;return a&&/INPUT|SELECT/.test(a.tagName)&&a.type!=='date'||$('dlg')?.open}
+function busy(){const a=document.activeElement;return a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.type!=='date'||!$('editor').hidden}
 function refresh(){if(!busy())show(true)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Store.load(refresh)});
 setInterval(()=>{if(document.visibilityState==='visible')Store.load(refresh)},180000);
 
 {const d=new Date();$('dateTxt').textContent=WD[d.getDay()]+'요일 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일'}
-Store.load(()=>show());
+if(!location.hash||location.hash==='#')show();
+Store.load(()=>show(true));
 
 /* 홈 화면 앱으로 쓸 수 있게 */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
