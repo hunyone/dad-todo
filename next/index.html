@@ -57,6 +57,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.45 var(--kr)
 .jp .qtools{display:flex;justify-content:flex-end;margin-top:8px}
 .jp .qpick,.jp .qagain{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:2px solid #b8c79a;border-radius:10px;font-size:17px;color:#55363a}
 .jp .qheard{font-size:17px;color:var(--soft);margin-bottom:4px}
+.jp .qres{font-size:clamp(22px,5.4vw,28px);font-weight:800;padding:12px 16px;border-radius:12px;margin:2px 0 10px;color:#fff;text-align:center}
+.jp .qres.ok{background:#2e7d32}
+.jp .qres.near{background:#e67e00}
+.jp .qres.miss{background:#c2185b}
+.jp .qlive{font-size:18px;color:#55363a;margin-top:8px;min-height:1.4em}
+.jp .qtools{gap:10px;flex-wrap:wrap}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -532,7 +538,7 @@ const slotOpts=k=>SLOTS.map(s=>'<option value="'+s.k+'"'+(s.k===k?' selected':''
 const flash=m=>{$('saved').textContent=m;clearTimeout(savedT);savedT=setTimeout(()=>$('saved').textContent='',2500)};
 
 /* 오늘의 일본어: 처음엔 접어 두고, 누르면 펼쳐요. 문장을 누르면 폰의 일본어 목소리로 읽어 줘요 (목소리가 없으면 조용히 넘어가요) */
-let jpOpen=false,jpQ=null,jrec=null,jListen=-1;
+let jpOpen=false,jpQ=null,jrec=null,jListen=-1,jS=null;
 const canSay=()=>'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 const JSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 /* 오늘의 일본어: 한국어 뜻을 보고 일본어로 말해 보기 (너그럽게 봐요).
@@ -556,11 +562,12 @@ function renderJp(jp){
       return {x,opts,mode:JSR?'say':'pick',ans:(JSR||opts)?null:'skip',heard:''};
     })};
   }
-  const MSG={ok:'잘 말씀하셨어요',near:'거의 맞았어요',miss:'이렇게 말해요',pok:'잘 고르셨어요',pmiss:'이 문장이었어요'};
+  const MSG={ok:['ok','정답이에요! 잘 말씀하셨어요'],near:['near','거의 맞았어요'],miss:['miss','이렇게 말해요'],pok:['ok','정답이에요! 잘 고르셨어요'],pmiss:['miss','이 문장이었어요']};
   const html=jpQ.items.map((q,i)=>{
-    if(q.ans)return '<li class="q">'+(MSG[q.ans]?'<div class="qmsg">'+MSG[q.ans]+'</div>':'')+(q.heard?'<div class="qheard">들은 말: <span lang="ja">'+esc(q.heard)+'</span></div>':'')+jpCard(q.x)+
-      (q.mode==='say'&&JSR?'<div class="qtools"><span class="qagain" role="button" data-again="'+i+'">다시 말해 보기</span></div>':'')+'</li>';
-    if(q.mode==='say')return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><button type="button" class="qmic'+(jListen===i?' on':'')+'" data-mic="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>'+(jListen===i?'듣고 있어요…':'누르고 일본어로 말하기')+'</button>'+
+    if(q.ans)return '<li class="q">'+(MSG[q.ans]?'<div class="qres '+MSG[q.ans][0]+'">'+MSG[q.ans][1]+'</div>':'')+(q.heard?'<div class="qheard">들은 말: <span lang="ja">'+esc(q.heard)+'</span></div>':'')+jpCard(q.x)+
+      '<div class="qtools">'+(canSay()?'<span class="qagain" role="button" data-hear="'+i+'">발음 다시 듣기</span>':'')+(q.mode==='say'&&JSR?'<span class="qagain" role="button" data-again="'+i+'">다시 말해 보기</span>':'')+'</div></li>';
+    if(q.mode==='say')return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><button type="button" class="qmic'+(jListen===i?' on':'')+'" data-mic="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>'+(jListen===i?'다 말했으면 누르세요':'누르고 일본어로 말하기')+'</button>'+
+      (jListen===i?'<div class="qlive">천천히 말씀하세요. '+(jS&&(jS.finals.join(' ')+' '+jS.interim).trim()?'<span lang="ja">'+esc((jS.finals.join(' ')+' '+jS.interim).trim())+'</span>':'듣고 있어요…')+'</div>':(q.note?'<div class="qlive">'+esc(q.note)+'</div>':''))+
       (q.opts?'<div class="qtools"><span class="qpick" role="button" data-pick="'+i+'">모르겠어요 (둘 중 고르기)</span></div>':'')+'</li>';
     return '<li class="q"><div class="qko">'+esc(q.x[2])+'</div><div class="qopts">'+q.opts.map((o,k)=>'<button type="button" class="qo" lang="ja" data-qi="'+i+'" data-qk="'+k+'">'+esc(o)+'</button>').join('')+'</div></li>';
   }).join('');
@@ -569,19 +576,44 @@ function renderJp(jp){
   $('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');
 }
 function jpSpeakAt(i){const card=$('jpList').querySelectorAll('.q')[i];const sy=card&&card.querySelector('[data-say]');if(sy)sayJa(sy)}
+/* 말하기: 누르면 듣기 시작해요. 말 사이에 쉬어도 끊지 않고, "다 말했으면 누르세요"를 다시 누르거나 10초 동안 조용하면 끝나요 */
+function jpUnlockVoice(){try{if(!canSay())return;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function listenJa(i){
   if(!JSR||!jpQ)return;const q=jpQ.items[i];if(!q)return;
-  if(jrec){try{jrec.abort()}catch(e){}jrec=null;if(jListen===i){jListen=-1;renderJp(Store.japanese(sel));return}}
+  if(jS&&jS.i===i){jpFinish(true);return}            // 다 말했어요
+  if(jS)jpStop();
   try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
-  const r=new JSR();r.lang='ja-JP';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
-  let got=false;
-  r.onresult=e=>{got=true;const res=e.results[0],alts=Array.from({length:res.length},(_,k)=>res[k].transcript);q.heard=alts[0]||'';q.ans=judge(alts,q.x)};
-  r.onerror=()=>{};
-  r.onend=()=>{jrec=null;jListen=-1;renderJp(Store.japanese(sel));if(got)jpSpeakAt(i)};   // 말이 끝나면 맞는 문장을 읽어 줘요
-  jrec=r;jListen=i;renderJp(Store.japanese(sel));
-  try{r.start()}catch(e){jrec=null;jListen=-1;q.mode=q.opts?'pick':'say';renderJp(Store.japanese(sel))}
+  jpUnlockVoice();                                    // 누른 순간에 목소리를 열어 둬야 나중에 읽어 줄 수 있어요
+  q.note='';
+  jS={i,finals:[],alts:[],interim:'',last:Date.now(),start:Date.now(),done:false};
+  jS.timer=setInterval(()=>{if(!jS)return;const now=Date.now();if(now-jS.last>10000||now-jS.start>60000)jpFinish(false)},500);
+  jListen=i;renderJp(Store.japanese(sel));
+  jpStartRec();
 }
-$('jpTog').onclick=()=>{jpOpen=!jpOpen;$('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');if(!jpOpen&&window.speechSynthesis)speechSynthesis.cancel()};
+function jpStartRec(){
+  if(!jS||jS.done)return;const S=jS;
+  const r=new JSR();r.lang='ja-JP';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
+  r.onresult=e=>{if(S.done)return;S.interim='';
+    for(let k=e.resultIndex;k<e.results.length;k++){const res=e.results[k];
+      if(res.isFinal){S.finals.push(res[0].transcript);for(let a=0;a<res.length;a++)S.alts.push(res[a].transcript)}else S.interim+=res[0].transcript}
+    S.last=Date.now();renderJp(Store.japanese(sel))};
+  r.onerror=ev=>{if(ev&&(ev.error==='not-allowed'||ev.error==='service-not-allowed')){S.denied=true}};
+  r.onend=()=>{if(S.done)return;if(S.denied){jpFinish(false);return}
+    setTimeout(()=>{if(!S.done&&jS===S)jpStartRec()},150)};   // 폰이 스스로 끊어도 다시 이어서 들어요
+  S.rec=r;
+  try{r.start()}catch(e){S.denied=true;jpFinish(false)}
+}
+function jpStop(){const S=jS;if(!S)return;S.done=true;clearInterval(S.timer);try{S.rec&&S.rec.abort()}catch(e){}jS=null;jListen=-1}
+function jpFinish(byTap){
+  const S=jS;if(!S||!jpQ)return;const q=jpQ.items[S.i];jpStop();
+  const all=S.finals.join(''),cands=[all,S.finals[S.finals.length-1],S.interim,all+S.interim].concat(S.alts).filter(Boolean);
+  if(S.denied&&!cands.length){q.mode=q.opts?'pick':'say';q.note=q.opts?'':'이 폰에서는 말하기를 쓸 수 없어요.';renderJp(Store.japanese(sel));return}
+  if(!cands.length){q.note='잘 안 들렸어요. 한 번 더 눌러서 말씀해 주세요.';renderJp(Store.japanese(sel));return}
+  q.heard=(S.finals.join(' ')+' '+S.interim).trim();q.ans=judge(cands,q.x);
+  renderJp(Store.japanese(sel));
+  setTimeout(()=>jpSpeakAt(S.i),byTap?200:500);        // 맞든 틀리든 맞는 문장을 한 번 읽어 줘요
+}
+$('jpTog').onclick=()=>{jpOpen=!jpOpen;$('jpList').hidden=!jpOpen;$('jpTog').setAttribute('aria-expanded',jpOpen?'true':'false');if(!jpOpen){if(jS)jpStop();if(window.speechSynthesis)speechSynthesis.cancel()}};
 function sayJa(li){
   try{
     const ss=window.speechSynthesis;if(!ss)return;
@@ -596,7 +628,8 @@ function sayJa(li){
 }
 $('jpList').addEventListener('click',e=>{
   const m=e.target.closest('[data-mic]');if(m){listenJa(+m.dataset.mic);return}
-  const pk=e.target.closest('[data-pick]');if(pk&&jpQ){if(jrec){try{jrec.abort()}catch(_){}}const q=jpQ.items[+pk.dataset.pick];if(q){q.mode='pick';renderJp(Store.japanese(sel))}return}
+  const pk=e.target.closest('[data-pick]');if(pk&&jpQ){if(jS)jpStop();const q=jpQ.items[+pk.dataset.pick];if(q){q.mode='pick';renderJp(Store.japanese(sel))}return}
+  const hr=e.target.closest('[data-hear]');if(hr){jpSpeakAt(+hr.dataset.hear);return}
   const ag=e.target.closest('[data-again]');if(ag&&jpQ){const q=jpQ.items[+ag.dataset.again];if(q){q.ans=null;q.heard='';q.mode='say';renderJp(Store.japanese(sel))}return}
   const b=e.target.closest('[data-qi]');
   if(b&&jpQ){const q=jpQ.items[+b.dataset.qi];if(!q||q.ans)return;
