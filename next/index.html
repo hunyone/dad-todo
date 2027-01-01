@@ -149,6 +149,13 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .mline time{flex:none;font-size:18px;color:var(--soft)}
 .mrow.open .mt{white-space:normal}
 .mfull{margin-top:10px;font-size:21px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
+.mbtns{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.mbtns .mfix{margin-top:0}
+.mfix,.mdel,.mno,.mok{display:inline-flex;align-items:center;justify-content:center}
+.mdel{margin-left:auto;min-height:44px;padding:0 14px;border:2px solid #c9b8ba;color:#8a6f73;font-size:16px}
+.mask{width:100%;font-size:19px;font-weight:700;color:#55363a;margin-top:4px}
+.mok{min-height:48px;padding:0 18px;background:#e91e63;color:#fff;font-size:18px;font-weight:700}
+.mno{min-height:48px;padding:0 18px;border:2px solid #55363a;color:#55363a;font-size:18px}
 .mfix{margin-top:12px;min-height:48px;padding:0 18px;border:2px solid var(--g);background:none;color:var(--g);font-size:18px;font-weight:700}
 .mnone{padding:16px 20px;color:var(--soft);font-size:19px;border-bottom:2px solid var(--gl)}
 .more{border:0;border-top:2px solid var(--gl);background:none;color:var(--g);font-size:19px;font-weight:700;min-height:64px}
@@ -401,12 +408,13 @@ const Store={
     if(change.type==='init')return;
     this.queue=this.queue.then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...change,key:getKey()})})
       .then(r=>r.json())
-      .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error==='key'?'key':'save')}))
+      .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error==='key'?'key':'save');if(change.type==='removeMemo'&&!(r.v>=2))throw new Error('old')}))
       .catch(err=>{
         if(change.type==='addMemo'||change.type==='updateMemo'){   // 메모는 적던 글을 살려 둬요
           setDraft({id:change.type==='updateMemo'?change.id:null,title:'',body:change.type==='addMemo'?change.item.t:change.t});
           showErr(err&&err.message==='key'?'메모장 비밀 글자가 맞지 않아 저장이 안 됐어요.':'메모가 저장이 안 됐어요. 다시 쓰기를 누르면 적던 글이 그대로 있어요.');
-        }else showErr('저장이 안 됐어요. 한 번 더 해 주세요.');
+        }else if(change.type==='removeMemo')showErr(err&&err.message==='key'?'메모장 비밀 글자가 맞지 않아 지우지 못했어요.':err&&err.message==='old'?'지우기는 시트 코드를 새 버전으로 배포한 뒤에 돼요.':'메모를 지우지 못했어요. 한 번 더 해 주세요.');
+        else showErr('저장이 안 됐어요. 한 번 더 해 주세요.');
         this.load(refresh)});
   },
   japanese(ds){const jp=this.data.jp||{},k=Object.keys(jp).filter(d=>d<=ds).sort().pop();return k?jp[k]:[]},
@@ -422,6 +430,7 @@ const Store={
   removeBase(dow,id){this.data.base[dow]=this.base(dow).filter(x=>x.id!==id);this.persist({type:'removeBase',dow,id})},
   memos(){return this.data.memos||[]},
   addMemo(item){(this.data.memos=this.data.memos||[]).push(item);this.persist({type:'addMemo',item})},
+  removeMemo(id){this.data.memos=this.memos().filter(x=>x.id!==id);this.persist({type:'removeMemo',id})},
   updateMemo(id,t){const x=this.memos().find(x=>x.id===id);if(x){x.t=t;this.persist({type:'updateMemo',id,t})}},
   baseDays(id){return [0,1,2,3,4,5,6].filter(d=>this.base(d).some(x=>x.id===id))},
   removeBaseAll(id){for(let d=0;d<7;d++)this.data.base[d]=this.base(d).filter(x=>x.id!==id);this.persist({type:'removeBaseAll',id})}
@@ -550,7 +559,7 @@ function renderHome(){$('homeDate').textContent=longDate(todayStr())}
 /* ---------- 메모장 ---------- */
 const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const ampm=t=>{const[h,m]=String(t||'').split(':').map(Number);if(isNaN(h))return '';return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+pad(m)};
-let mDays=30,mOpen=null,mQuery='',editId=null;
+let mDays=30,mOpen=null,mQuery='',editId=null,mAsk=null;
 const DRAFT='dadTodo.memoDraft';
 const getDraft=()=>{try{return JSON.parse(localStorage.getItem(DRAFT)||'null')}catch(e){return null}};
 const setDraft=v=>{try{v?localStorage.setItem(DRAFT,JSON.stringify(v)):localStorage.removeItem(DRAFT)}catch(e){}};
@@ -574,7 +583,9 @@ function renderMemo(){
       (rows.length?rows.map(x=>{
         const open=mOpen===x.id,first=previewMemo(x.t);
         return '<button type="button" class="mrow'+(open?' open':'')+'" data-m="'+esc(x.id)+'"><div class="mline"><span class="mt">'+esc(first)+'</span><time>'+esc(ampm(x.tm))+'</time></div>'+
-          (open?'<div class="mfull">'+esc(x.t)+'</div><span class="mfix" role="button" data-fix="'+esc(x.id)+'">고치기</span>':'')+'</button>';
+          (open?'<div class="mfull">'+esc(x.t)+'</div><div class="mbtns">'+(mAsk===x.id
+            ?'<div class="mask">이 메모를 지울까요?</div><span class="mok" role="button" data-delok="'+esc(x.id)+'">지우기</span><span class="mno" role="button" data-delno="1">그대로 두기</span>'
+            :'<span class="mfix" role="button" data-fix="'+esc(x.id)+'">고치기</span><span class="mdel" role="button" data-del="'+esc(x.id)+'">지우기</span>')+'</div>':'')+'</button>';
       }).join(''):'<div class="mnone">아직 적은 메모가 없어요. 아래 연필을 눌러 적어 보세요.</div>')+'</section>';
   }).join('');
   if(!q&&days.length>shown.length)html+='<button type="button" class="more" id="mMore">지난 메모 더 보기</button>';
@@ -582,9 +593,12 @@ function renderMemo(){
   $('memoList').innerHTML=html;
 }
 $('memoList').addEventListener('click',e=>{
-  const fx=e.target.closest('[data-fix]');if(fx){openEditor(fx.dataset.fix);return}
+  const fx=e.target.closest('[data-fix]');if(fx){mAsk=null;openEditor(fx.dataset.fix);return}
+  const dl=e.target.closest('[data-del]');if(dl){mAsk=dl.dataset.del;renderMemo();return}      // 지우기는 한 번 더 물어봐요
+  if(e.target.closest('[data-delno]')){mAsk=null;renderMemo();return}
+  const ok=e.target.closest('[data-delok]');if(ok){Store.removeMemo(ok.dataset.delok);mAsk=null;mOpen=null;renderMemo();toast('지웠어요');return}
   if(e.target.id==='mMore'){mDays+=30;renderMemo();return}
-  const r=e.target.closest('[data-m]');if(r){mOpen=mOpen===r.dataset.m?null:r.dataset.m;renderMemo()}
+  const r=e.target.closest('[data-m]');if(r){mOpen=mOpen===r.dataset.m?null:r.dataset.m;mAsk=null;renderMemo()}
 });
 $('mFind').onclick=()=>{const b=$('mSearchBar');b.hidden=!b.hidden;if(!b.hidden)$('mQ').focus();else{mQuery='';$('mQ').value='';renderMemo()}};
 $('mQ').addEventListener('input',e=>{mQuery=e.target.value;renderMemo()});
