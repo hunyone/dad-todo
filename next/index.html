@@ -253,11 +253,17 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .look2 .editor .when{background:#d4e3a6;color:#1c1714;border-bottom-color:#55363a}
 .look2 .editor .row2 .go{background:#e91e63}
 .look2 .toast{background:#55363a}
+.kbox{padding:22px 20px;background:#efebc9;border-bottom:2px solid #d8d1a8;font-size:20px;line-height:1.5}
+.kbox input{display:block;width:100%;box-sizing:border-box;font-size:24px;padding:12px;margin:14px 0;border:2px solid #55363a;border-radius:8px;background:#fff}
+.kbox button{display:block;width:100%;font-size:22px;padding:14px;border:0;border-radius:8px;background:#55363a;color:#fff}
+.kbox .kmsg{color:#c2185b;margin-top:10px;min-height:1.5em}
+.gate{padding-top:40px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="err" id="err" role="alert" hidden></div>
+  <div id="gate" class="gate" hidden></div>
   <!-- 첫 화면 -->
   <div id="viewHome" class="home" hidden>
     <div class="box">
@@ -374,23 +380,34 @@ const nowSlot=()=>{const h=new Date().getHours();return h<12?'m':h<17?'l':'e'};
    data.once  = 그날만 넣은 할 일                     ← 시트 "날짜별추가"
    data.checks= 날짜별 체크 기록                       ← 시트 "체크기록"
    data.jp    = 날짜별 오늘의 일본어                   ← 시트 "오늘의일본어" */
+/* 비밀 글자: 처음 한 번 넣으면 이 폰이 기억해요 (코드나 깃허브에는 없어요) */
+const KEY='dadTodo.key';
+const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+const setKey=v=>{try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}};
 const Store={
+  locked:false,
   data:{checks:{},once:{},base:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},jp:{}},
   ready:false,
   load(done){
-    fetch(API+'?api=all',{cache:'no-store'})
+    fetch(API+'?api=all&key='+encodeURIComponent(getKey()),{cache:'no-store'})
       .then(r=>r.json())
-      .then(d=>{if(!d||d.error||!d.base)throw new Error('load');this.data=d;this.ready=true;hideErr();done&&done()})
+      .then(d=>{if(d&&d.locked){this.locked=true;hideErr();done&&done();return}
+        if(!d||d.error||!d.base)throw new Error('load');this.locked=false;this.data=d;this.ready=true;hideErr();done&&done()})
       .catch(()=>showErr('할 일을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
   },
   /* 바꾼 것은 차례대로 하나씩 보내요 (빨리 두 번 눌러도 순서가 섞이지 않게) */
   queue:Promise.resolve(),
   persist(change){
     if(change.type==='init')return;
-    this.queue=this.queue.then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(change)})
+    this.queue=this.queue.then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...change,key:getKey()})})
       .then(r=>r.json())
-      .then(r=>{if(!r||!r.ok)throw new Error('save')}))
-      .catch(()=>{showErr('저장이 안 됐어요. 한 번 더 해 주세요.');this.load(refresh)});
+      .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error==='key'?'key':'save')}))
+      .catch(err=>{
+        if(change.type==='addMemo'||change.type==='updateMemo'){   // 메모는 적던 글을 살려 둬요
+          setDraft({id:change.type==='updateMemo'?change.id:null,title:'',body:change.type==='addMemo'?change.item.t:change.t});
+          showErr(err&&err.message==='key'?'메모장 비밀 글자가 맞지 않아 저장이 안 됐어요.':'메모가 저장이 안 됐어요. 다시 쓰기를 누르면 적던 글이 그대로 있어요.');
+        }else showErr('저장이 안 됐어요. 한 번 더 해 주세요.');
+        this.load(refresh)});
   },
   japanese(ds){const jp=this.data.jp||{},k=Object.keys(jp).filter(d=>d<=ds).sort().pop();return k?jp[k]:[]},
   checks(ds){return this.data.checks[ds]||{}},
@@ -541,6 +558,7 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 
 function renderMemo(){
   $('pen').hidden=!Store.data.memos;
+  if(Store.data.memoLocked==='key'){$('memoList').innerHTML=keyBox('메모장을 열려면 비밀 글자를 한 번 넣어 주세요. 이 폰이 기억해서 다음부터는 그냥 열려요.');return}
   if(!Store.data.memos){$('memoList').innerHTML='<div class="mnone">메모장을 준비하고 있어요. 조금 뒤에 다시 열어 주세요.</div>';return}
   const t=todayStr(),q=mQuery.trim();
   let list=Store.memos().slice();
@@ -662,8 +680,24 @@ $('edMic').onclick=()=>{
 
 /* ---------- 화면 고르기 ----------
    (없음)=첫 화면, #todo=할 일, #memo=메모장, #edit=가족용 편집 */
+let keyNote='';
+function keyBox(m){return '<div class="kbox"><div>'+esc(m)+'</div><input id="keyIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="비밀 글자"><button type="button" id="keyGo">열기</button><div class="kmsg" id="keyMsg">'+esc(keyNote)+'</div></div>'}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='keyGo')tryKey()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='keyIn')tryKey()});
+function tryKey(){
+  const v=$('keyIn').value.trim();if(!v){$('keyIn').focus();return}
+  setKey(v);$('keyGo').disabled=true;$('keyMsg').textContent='여는 중…';
+  Store.load(()=>{
+    if(Store.locked||Store.data.memoLocked==='key'){setKey('');keyNote='비밀 글자가 맞지 않아요. 다시 넣어 주세요.';$('gate').innerHTML='';show(true);return}
+    keyNote='';show(true);
+  });
+}
 function show(keep){
   const h=location.hash;
+  $('gate').hidden=!Store.locked;
+  if(Store.locked){['viewHome','viewDad','viewMemo','viewEdit'].forEach(x=>$(x).hidden=true);$('pen').hidden=true;
+    if(!$('keyIn'))$('gate').innerHTML=keyBox('처음 한 번 비밀 글자를 넣어 주세요. 이 폰이 기억해서 다음부터는 그냥 열려요.');return}
+  $('gate').innerHTML='';
   const v=h==='#edit'?'edit':h==='#todo'?'todo':(h==='#memo'||h==='#write')?'memo':'home';
   if(h!=='#write'&&!$('editor').hidden){stopMic();$('editor').hidden=true;$('nudge').hidden=true}  // 휴대폰 뒤로 가기: 적던 글은 남겨 두고 닫아요
   $('viewHome').hidden=v!=='home';$('viewDad').hidden=v!=='todo';$('viewMemo').hidden=v!=='memo';$('viewEdit').hidden=v!=='edit';
