@@ -62,6 +62,8 @@ li{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:stretch;bor
 .tx{border:0;background:none;width:100%;padding:12px 18px 12px 4px;font-size:clamp(23px,4.4vw,30px);font-weight:700;color:var(--ink);text-overflow:ellipsis}
 .tx:focus{background:light-dark(#fff3d6,#2f2c24);outline:0;box-shadow:inset 0 -3px 0 var(--g)}
 li.done .tx{color:var(--done);text-decoration:line-through;text-decoration-thickness:2px}
+.evtx{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.evtx small{display:block;font-size:15px;font-weight:700;color:#1558b0;text-decoration:none}
 .empty{padding:22px;color:var(--soft)}
 .space{flex:1;min-height:40px}
 .addbar{display:grid;grid-template-columns:96px minmax(0,1fr) 140px;border-top:3px solid var(--g)}
@@ -587,9 +589,11 @@ const Store={
 /* ---------- 아버님 화면 ---------- */
 let sel=todayStr();
 
-function itemsFor(ds){
+function itemsFor(ds,noEv){
   const dow=parse(ds).getDay();
-  return [...Store.base(dow).map(x=>({...x,kind:'base'})),...Store.once(ds).map(x=>({...x,kind:'once'}))];
+  /* 캘린더 일정도 그날 할 일에 같이 나와요 (여러 날 일정은 기간 안의 날마다). 시간으로 아침·점심·저녁을 나눠요 */
+  const ev=noEv?[]:Store.events().filter(e=>evOn(e,ds)).sort(evSort).map(e=>({id:'ev-'+e.id,s:!e.tm||e.tm<'12:00'?'m':e.tm<'17:00'?'l':'e',t:(e.tm?ampm(e.tm)+' ':'')+e.t,kind:'ev'}));
+  return [...ev,...Store.base(dow).map(x=>({...x,kind:'base'})),...Store.once(ds).map(x=>({...x,kind:'once'}))];
 }
 
 function render(){
@@ -614,7 +618,8 @@ function render(){
       const on=!!c[x.id];
       return '<li class="'+(on?'done':'')+'">'+
         '<button type="button" class="ck" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(x.t)+' 했음" data-id="'+esc(x.id)+'"'+(future?' disabled':'')+'><span></span></button>'+
-        '<input class="tx" type="text" data-live maxlength="30" value="'+esc(x.t)+'" data-id="'+esc(x.id)+'" data-kind="'+x.kind+'" aria-label="할 일 고치기"></li>';
+        (x.kind==='ev'?'<span class="tx evtx">'+esc(x.t)+'<small>캘린더 일정</small></span></li>':
+        '<input class="tx" type="text" data-live maxlength="30" value="'+esc(x.t)+'" data-id="'+esc(x.id)+'" data-kind="'+x.kind+'" aria-label="할 일 고치기"></li>');
     }).join('')+'</ul>';
   }).join('')||'<div class="empty">할 일이 없어요</div>';
 }
@@ -968,7 +973,7 @@ let popShownAt=0,hiddenAt=0;
 function hello(){const h=new Date().getHours();return h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'편안한 저녁이에요'}
 function openTodayPop(){
   if(Store.locked||!Store.ready&&!Store.data.base)return;
-  const t=todayStr(),evs=Store.events().filter(e=>evOn(e,t)).sort(evSort),it=itemsFor(t),c=Store.checks(t);
+  const t=todayStr(),evs=Store.events().filter(e=>evOn(e,t)).sort(evSort),it=itemsFor(t,true),c=Store.checks(t);   // 일정은 위 '오늘 일정'에 따로 보여요
   let h='<div class="tphead"><h2 id="tpTitle">'+hello()+'</h2><p>오늘은 '+esc(longDate(t))+'이에요</p></div>';
   h+='<section><h3>오늘 일정</h3>'+(evs.length?evs.map(e=>'<div class="tpev"><time>'+esc(evWhen(e))+'</time><span>'+esc(e.t)+(evRange(e)?'<small class="rng">'+esc(evRange(e))+'</small>':'')+'</span></div>').join(''):'<div class="tpnone">오늘 적어 둔 일정은 없어요.</div>')+'</section>';
   h+='<section><h3>오늘 할 일</h3>'+(it.length?SLOTS.map(sl=>{const xs=it.filter(x=>x.s===sl.k);if(!xs.length)return '';
