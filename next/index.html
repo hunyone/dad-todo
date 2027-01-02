@@ -254,7 +254,101 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .look2 .home .big{background:#d4e3a6;border-bottom-color:#55363a}
 .look2 .home .big span{color:#3a322d}
 .look2 .home nav a{border-color:#55363a;color:#55363a;background:#efebc9}
-.look2 .home nav a:last-child{border-color:#e91e63;color:#ad1457}
+
+.home nav{gap:12px}
+.home nav a{min-height:120px!important;font-size:clamp(40px,11vw,64px)!important}
+/* 캘린더 */
+.calbar{display:flex;align-items:center;gap:6px;padding:12px 12px 8px}
+.calbar b{flex:1;text-align:center;font-size:clamp(26px,6.5vw,34px)}
+.calbar button{min-width:52px;min-height:52px;border:2px solid #c9c2a6;background:#fffdf0;font-size:28px;color:#55363a;border-radius:10px}
+.calbar .caltd{font-size:18px;font-weight:700;padding:0 12px}
+.calwd,.calgrid{display:grid;grid-template-columns:repeat(7,1fr)}
+.calwd span{text-align:center;font-size:17px;font-weight:700;padding:6px 0;border-bottom:2px solid #ddd6bb;color:#55363a}
+.calwd .sun,.calc.sun .cn{color:#d32f2f}.calwd .sat,.calc.sat .cn{color:#1a73e8}
+.calc{min-height:84px;border:0;border-bottom:1px solid #e4ddc4;border-right:1px solid #eee8d2;background:#fffdf5;padding:4px 2px;text-align:left;display:flex;flex-direction:column;gap:2px;overflow:hidden;font:inherit;color:#333}
+.calc:nth-child(7n){border-right:0}
+/* 앱을 열면 뜨는 "오늘" 안내 */
+.tpop{position:fixed;inset:0;z-index:40;background:rgba(40,25,28,.55);display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto}
+.tpbox{width:100%;max-width:560px;background:#fffaee;border:4px solid #55363a;border-radius:16px;overflow:hidden}
+.tpbox .tphead{background:#55363a;color:#fff;padding:16px 18px}
+.tpbox .tphead h2{margin:0;font-size:clamp(26px,7vw,34px)}
+.tpbox .tphead p{margin:4px 0 0;font-size:20px;opacity:.9}
+.tpbox section{padding:14px 18px 4px}
+.tpbox h3{margin:0 0 8px;font-size:22px;color:#55363a}
+.tpbox .tpev{display:flex;gap:12px;align-items:baseline;background:#e8f0fe;border-radius:10px;padding:12px 14px;margin-bottom:8px;font-size:23px;font-weight:700}
+.tpbox .tpev time{flex:none;font-size:19px;color:#1558b0;min-width:84px}
+.tpbox .tpslot{font-size:18px;font-weight:700;color:#5a8a63;margin:10px 0 4px}
+.tpbox .tptd{display:flex;gap:10px;align-items:center;font-size:22px;padding:6px 0}
+.tpbox .tptd i{flex:none;width:26px;height:26px;border:3px solid #333;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:18px;color:#2e7d32}
+.tpbox .tptd.done{color:#999;text-decoration:line-through}
+.tpbox .tpnone{font-size:20px;color:#777;margin:2px 0 8px}
+.tpbox .tpok{display:block;width:calc(100% - 36px);margin:16px 18px 18px;min-height:68px;border:0;border-radius:14px;background:#e91e63;color:#fff;font-size:26px;font-weight:800}
+.calc .cn{font-size:18px;font-weight:700;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0 auto 1px}
+.calc.other{background:#f6f3e6}.calc.other .cn{opacity:.4}
+.calc.today .cn{background:#1a73e8;color:#fff!important}
+.calc.pick{outline:3px solid #55363a;outline-offset:-3px}
+.calc .ev{font-size:12px;line-height:1.3;color:#fff;background:#1a73e8;border-radius:4px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.calc .ev.none{background:none;min-height:16px}
+.calc .ev.st{border-radius:4px 0 0 4px;margin-right:-3px}
+.calc .ev.en{border-radius:0 4px 4px 0;margin-left:-3px}
+.calc .ev.mid{border-radius:0;margin:0 -3px}
+.calc .ev.cont{color:transparent}
+.rng{display:block;font-size:16px;color:#1558b0;font-weight:700;margin-top:2px}
+.evform small{font-weight:400;color:#777}
+.apbtns{display:flex;gap:10px}
+.apbtns span{flex:1;display:flex;align-items:center;justify-content:center;min-height:60px;border:3px solid #55363a;border-radius:12px;font-size:24px;font-weight:800;color:#55363a;background:#fff}
+.apbtns span.on{background:#55363a;color:#fff}
+.evform .hm{display:flex;align-items:center;gap:8px}
+.evform .hm input{flex:1 1 0;min-width:0;width:auto;text-align:center;font-size:28px;padding:8px 4px}
+.evform .hm b{flex:none;font-size:22px;margin-right:4px}
+.calday .evform .evbtns{flex-wrap:nowrap;align-items:stretch;margin:6px 0 0}
+.calday .evform .evbtns span{min-height:62px;font-size:23px;padding:0 12px;flex:1 1 0;margin:0}
+.endrow{display:flex;align-items:center;gap:10px;font-size:21px}
+.endrow b{flex:1;text-align:center}
+.endrow span[role=button]{display:flex;align-items:center;justify-content:center;min-width:60px;min-height:56px;border:2px solid #55363a;border-radius:10px;font-size:30px;color:#55363a;background:#fff}
+.endrow span.dim{opacity:.35}
+.endn{text-align:center;font-size:18px;color:#1558b0;font-weight:700}
+.cpick{font-size:20px;color:#55363a;background:#efebc9;border-radius:10px;padding:14px;margin:4px 0 12px;text-align:center}
+.drow{display:flex;align-items:center;gap:10px;font-size:21px}
+.drow .dk{flex:none;width:3.6em;font-size:20px;font-weight:700;color:#55363a}
+.drow b{flex:1}
+.dpick{flex:1;display:flex;align-items:center;min-height:56px;padding:0 14px;border:2px solid #55363a;border-radius:10px;background:#fff;font-size:21px;font-weight:700;color:#55363a}
+.dpick.on{background:#55363a;color:#fff}
+.dpick.fixed{border-color:#c9c2a6;background:#f6f3e6}
+.drow+.drow{margin-top:8px}
+.mini{border:2px solid #55363a;border-radius:12px;background:#fffdf5;padding:6px}
+.mini .mbar{display:flex;align-items:center;gap:6px}
+.mini .mbar b{flex:1;text-align:center;font-size:22px}
+.mini .mbar span{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:48px;border:2px solid #c9c2a6;border-radius:10px;font-size:26px;background:#fff}
+.mini .mwd,.mini .mgrid{display:grid;grid-template-columns:repeat(7,1fr)}
+.mini .mwd span{text-align:center;font-size:15px;font-weight:700;padding:4px 0;color:#55363a}
+.mini .mwd .sun,.mini .md.sun{color:#d32f2f}.mini .mwd .sat,.mini .md.sat{color:#1a73e8}
+.mini .md{display:flex;align-items:center;justify-content:center;min-height:46px;font-size:19px;font-weight:700;color:#333}
+.mini .md.other{opacity:.45}.mini .md.off{opacity:.2}
+.mini .md.in{background:#d6e4fb}
+.mini .md.s,.mini .md.e{background:#1a73e8;color:#fff!important;border-radius:50%}
+.mini .mhint{text-align:center;font-size:16px;color:#777;padding:4px 0 2px}
+.calc .more{font-size:12px;color:#666;padding-left:3px}
+.calc .mdot{width:8px;height:8px;border-radius:50%;background:#e91e63;margin:1px 0 0 3px}
+.calday{padding:14px 16px 24px;border-top:3px solid #55363a;background:#fffaee}
+.calday h2{margin:0 0 10px;font-size:23px}
+.calday .evrow{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;background:#e8f0fe;margin-bottom:8px;font-size:21px;border:0;width:100%;text-align:left;font-family:inherit;color:inherit}
+.calday .evrow time{flex:none;min-width:74px;font-size:18px;color:#1558b0;font-weight:700;padding-top:2px}
+.calday .evbtns{display:flex;gap:10px;margin:-2px 0 10px;flex-wrap:wrap}
+.calday .evbtns span,.calday .cbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:2px solid #55363a;border-radius:10px;font-size:18px;font-weight:700;color:#55363a;background:#fff;text-decoration:none}
+.calday .cbtn.add{background:#1a73e8;border-color:#1a73e8;color:#fff;width:100%;min-height:58px;font-size:21px;margin:6px 0 12px}
+.calday .evbtns .del{border-color:#c9b8ba;color:#8a6f73;margin-left:auto}
+.calday .evbtns .ok{background:#e91e63;border-color:#e91e63;color:#fff}
+.calday .cnone{font-size:19px;color:#777;margin:4px 0 8px}
+.calday .cinfo{font-size:19px;margin:14px 0 8px;color:#55363a}
+.calday .clinks{display:flex;gap:10px;flex-wrap:wrap}
+.evform{display:grid;gap:10px;background:#fff;border:2px solid #1a73e8;border-radius:12px;padding:12px;margin-bottom:12px}
+.evform label{font-size:18px;font-weight:700;color:#55363a}
+.evform input{font:inherit;font-size:22px;padding:10px 12px;border:2px solid #c9c2a6;border-radius:8px;background:#fffdf5;width:100%;box-sizing:border-box}
+.evform .row{display:flex;gap:10px}.evform .row>*{flex:1}
+.evform .evhelp{font-size:17px;color:#c62828;margin-top:6px}
+.evform .evhelp:empty{display:none}
+@media(max-width:560px){.calc{min-height:74px}.calc .cn{font-size:17px;width:28px;height:28px}}
 .look2 .addbar{border-top-color:#55363a}
 .look2 .addbar button{background:#55363a}
 .look2 .editor .when{background:#d4e3a6;color:#1c1714;border-bottom-color:#55363a}
@@ -271,16 +365,29 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 <div class="wrap">
   <div class="err" id="err" role="alert" hidden></div>
   <div id="gate" class="gate" hidden></div>
+  <div id="todayPop" class="tpop" hidden role="dialog" aria-modal="true" aria-labelledby="tpTitle"><div class="tpbox" id="tpBox"></div></div>
   <!-- 첫 화면 -->
   <div id="viewHome" class="home" hidden>
     <div class="box">
       <header><h1>오늘 할 일</h1></header>
-      <div class="big"><b id="homeDate">날짜</b><span>오늘</span></div>
+      <div class="big"><b id="homeDate">날짜</b><span id="homeYear"></span></div>
       <nav>
-        <a href="#todo">할 일<span></span></a>
+        <a href="#cal" class="hcal">캘린더<span></span></a>
         <a href="#memo">메모장<span></span></a>
+        <a href="#todo">할 일<span></span></a>
       </nav>
       <div class="space"></div>
+    </div>
+  </div>
+
+  <!-- 캘린더 (삼성 캘린더처럼 한 달 보기) -->
+  <div id="viewCal" hidden>
+    <div class="box">
+      <header class="top"><h1>캘린더</h1><a class="homebtn" href="#">처음으로</a></header>
+      <div class="calbar"><button type="button" id="calPrev" aria-label="지난달">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="다음달">›</button><button type="button" id="calToday" class="caltd">오늘</button></div>
+      <div class="calwd"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+      <div class="calgrid" id="calGrid"></div>
+      <section class="calday" id="calDay"></section>
     </div>
   </div>
 
@@ -338,7 +445,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
     <div class="ptitle"><input type="text" id="edTitle" data-live maxlength="80" placeholder="제목없음" aria-label="제목"><button type="button" id="edTitleX" aria-label="제목 지우기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
     <div class="pbody">
       <span class="pcount" id="edCount">0, 1</span>
-      <textarea id="memoText" data-live maxlength="2000" placeholder="누구랑, 어디서, 무엇을 할 건지 적으세요" aria-label="메모 내용"></textarea>
+      <textarea id="memoText" data-live maxlength="2000" placeholder="누구랑, 어디서, 무엇을 할 건지 적으세요&#10;&#10;예시)&#10;누구랑: 친구랑&#10;어디서: 시내 카페에서&#10;뭐 했어요: 이야기하다가 &quot;○○&quot; 책을 추천해 줌" aria-label="메모 내용"></textarea>
     </div>
     <div class="micnote" id="micNote" aria-live="polite"></div>
   </div>
@@ -408,12 +515,13 @@ const Store={
     if(change.type==='init')return;
     this.queue=this.queue.then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...change,key:getKey()})})
       .then(r=>r.json())
-      .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error==='key'?'key':'save');if(change.type==='removeMemo'&&!(r.v>=2))throw new Error('old')}))
+      .then(r=>{if(!r||!r.ok)throw new Error(r&&r.error==='key'?'key':'save');if(change.type==='removeMemo'&&!(r.v>=2))throw new Error('old');if(/Event$/.test(change.type)&&!(r.v>=3))throw new Error('old')}))
       .catch(err=>{
         if(change.type==='addMemo'||change.type==='updateMemo'){   // 메모는 적던 글을 살려 둬요
           setDraft({id:change.type==='updateMemo'?change.id:null,title:'',body:change.type==='addMemo'?change.item.t:change.t});
           showErr(err&&err.message==='key'?'메모장 비밀 글자가 맞지 않아 저장이 안 됐어요.':'메모가 저장이 안 됐어요. 다시 쓰기를 누르면 적던 글이 그대로 있어요.');
         }else if(change.type==='removeMemo')showErr(err&&err.message==='key'?'메모장 비밀 글자가 맞지 않아 지우지 못했어요.':err&&err.message==='old'?'지우기는 시트 코드를 새 버전으로 배포한 뒤에 돼요.':'메모를 지우지 못했어요. 한 번 더 해 주세요.');
+        else if(/Event$/.test(change.type))showErr(err&&err.message==='key'?'비밀 글자가 맞지 않아 일정이 저장이 안 됐어요.':err&&err.message==='old'?'일정은 시트 코드를 새 버전으로 배포한 뒤에 저장돼요.':'일정이 저장이 안 됐어요. 한 번 더 해 주세요.');
         else showErr('저장이 안 됐어요. 한 번 더 해 주세요.');
         this.load(refresh)});
   },
@@ -429,6 +537,10 @@ const Store={
   updateBase(dow,id,patch){const x=this.base(dow).find(x=>x.id===id);if(x){Object.assign(x,patch);this.persist({type:'updateBase',dow,id,patch})}},
   removeBase(dow,id){this.data.base[dow]=this.base(dow).filter(x=>x.id!==id);this.persist({type:'removeBase',dow,id})},
   memos(){return this.data.memos||[]},
+  events(){return this.data.events||[]},
+  addEvent(item){(this.data.events=this.data.events||[]).push(item);this.persist({type:'addEvent',item})},
+  updateEvent(id,patch){const x=this.events().find(x=>x.id===id);if(x){Object.assign(x,patch);this.persist({type:'updateEvent',id,patch})}},
+  removeEvent(id){this.data.events=this.events().filter(x=>x.id!==id);this.persist({type:'removeEvent',id})},
   addMemo(item){(this.data.memos=this.data.memos||[]).push(item);this.persist({type:'addMemo',item})},
   removeMemo(id){this.data.memos=this.memos().filter(x=>x.id!==id);this.persist({type:'removeMemo',id})},
   updateMemo(id,t){const x=this.memos().find(x=>x.id===id);if(x){x.t=t;this.persist({type:'updateMemo',id,t})}},
@@ -554,7 +666,7 @@ $('backBtn').onclick=()=>{location.hash='#todo'};
 
 /* ---------- 첫 화면 ---------- */
 const longDate=ds=>{const d=parse(ds);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일'};
-function renderHome(){$('homeDate').textContent=longDate(todayStr())}
+function renderHome(){$('homeDate').textContent=longDate(todayStr());$('homeYear').textContent=new Date().getFullYear()+'년'}
 
 /* ---------- 메모장 ---------- */
 const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -706,16 +818,142 @@ function tryKey(){
     keyNote='';show(true);
   });
 }
+/* ---------- 캘린더: 한 달 보기. 일정은 따로 적고(시트 "일정" 탭), 메모가 있는 날은 분홍 점 ---------- */
+let calY=new Date().getFullYear(),calM=new Date().getMonth(),calPick=todayStr(),calTapped=false,evForm=null,evOpen=null,evAsk=null;
+const evSort=(a,b)=>(a.tm||'')<(b.tm||'')?-1:1;
+const addDs=(ds,n)=>{const d=new Date(ds+'T00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const evEnd=e=>e.e&&e.e>e.d?e.e:e.d;
+const evOn=(e,ds)=>e.d<=ds&&ds<=evEnd(e);          // 여러 날 일정은 시작일부터 끝나는 날까지
+const shortDate=ds=>{const d=new Date(ds+'T00:00');return (d.getMonth()+1)+'월 '+d.getDate()+'일'};
+const evRange=e=>evEnd(e)>e.d?shortDate(e.d)+' ~ '+shortDate(evEnd(e)):'';
+const evWhen=e=>e.tm?ampm(e.tm):(evEnd(e)>e.d?'여러 날':'하루 종일');
+/* 시간: [오전][오후] 버튼 + 시·분 숫자 칸. 둘 다 비우면 하루 종일 */
+function formTm(f){const h=String(f.h||'').trim(),m=String(f.m||'').trim();if(!h&&!m)return '';
+  if(!/^\d{1,2}$/.test(h)||(m&&!/^\d{1,2}$/.test(m)))return null;let H=+h,M=m?+m:0;if(M>59)return null;
+  if(H>=13&&H<=23)return pad(H)+':'+pad(M);if(H<1||H>12)return null;
+  let ap=f.ap||((H>=1&&H<=6)||H===12?'pm':'am');   // 오전·오후를 안 누르면 1~6시·12시는 오후, 7~11시는 오전
+  if(ap==='pm'&&H<12)H+=12;if(ap==='am'&&H===12)H=0;return pad(H)+':'+pad(M)}
+function readForm(){if(!evForm||!$('evT'))return;evForm.t=$('evT').value;evForm.h=$('evH').value;evForm.m=$('evM').value}
+function renderCal(){
+  $('calTitle').textContent=calY+'년 '+(calM+1)+'월';
+  const first=new Date(calY,calM,1),start=new Date(calY,calM,1-first.getDay());
+  const weeks=Math.ceil((first.getDay()+new Date(calY,calM+1,0).getDate())/7);
+  const t=todayStr(),evs=Store.events(),ms=Store.memos();let html='';
+  for(let w=0;w<weeks;w++){
+    const wk=[];for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+w*7+i);wk.push({d,ds:ymd(d)})}
+    const ws=wk[0].ds,we=wk[6].ds;
+    // 이번 주에 걸친 일정: 여러 날 일정 먼저, 그다음 시간 순. 같은 줄(자리)에 이어서 그려요
+    const inWk=evs.filter(e=>e.d<=we&&evEnd(e)>=ws).sort((a,b)=>{const la=dayDiff(a.d,evEnd(a)),lb=dayDiff(b.d,evEnd(b));
+      return (lb>0)-(la>0)||(a.d<b.d?-1:a.d>b.d?1:0)||lb-la||evSort(a,b)});
+    const lanes=[];const lane={};
+    inWk.forEach(e=>{const s=Math.max(0,dayDiff(ws,e.d)),en=Math.min(6,dayDiff(ws,evEnd(e)));let L=0;
+      while(lanes[L]&&lanes[L].slice(s,en+1).some(Boolean))L++;lanes[L]=lanes[L]||Array(7).fill(null);for(let i=s;i<=en;i++)lanes[L][i]=e;lane[e.id]=L});
+    wk.forEach(({d,ds},i)=>{
+      const de=inWk.filter(e=>evOn(e,ds)),hasM=ms.some(m=>m.d===ds);
+      const cls='calc'+(d.getMonth()!==calM?' other':'')+(ds===t?' today':'')+(ds===calPick?' pick':'')+(d.getDay()===0?' sun':d.getDay()===6?' sat':'');
+      let bars='';for(let L=0;L<2;L++){const e=lanes[L]&&lanes[L][i];
+        if(!e){bars+='<span class="ev none"></span>';continue}
+        const multi=evEnd(e)>e.d,st=e.d===ds,en=evEnd(e)===ds,showT=st||i===0;
+        bars+='<span class="ev'+(multi?(st?' st':'')+(en?' en':'')+(!st&&!en?' mid':''):'')+(showT?'':' cont')+'">'+(showT?esc(e.t):'&nbsp;')+'</span>'}
+      const more=de.filter(e=>lane[e.id]>=2).length;
+      if(!lanes[0]&&!lanes[1])bars='';else if(!(lanes[1]&&lanes[1].some(Boolean)))bars=bars.replace(/<span class="ev none"><\/span>$/,'');
+      html+='<button type="button" class="'+cls+'" data-cd="'+ds+'" aria-label="'+esc(longDate(ds))+(de.length?' 일정 '+de.length+'개':'')+'"><span class="cn">'+d.getDate()+'</span>'+
+        bars+(more?'<span class="more">+'+more+'</span>':'')+(hasM?'<span class="mdot"></span>':'')+'</button>';
+    });
+  }
+  $('calGrid').innerHTML=html;renderCalDay();
+}
+/* 끝나는 날 고르는 작은 달력 */
+function miniCal(f){const y=f.my,m=f.mm,first=new Date(y,m,1),st=new Date(y,m,1-first.getDay()),wk=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7);
+  let h='<div class="mini"><div class="mbar"><span role="button" data-mmv="-1" aria-label="지난달">‹</span><b>'+y+'년 '+(m+1)+'월</b><span role="button" data-mmv="1" aria-label="다음달">›</span></div>'+
+    '<div class="mwd"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div><div class="mgrid">';
+  for(let k=0;k<wk*7;k++){const d=new Date(st);d.setDate(st.getDate()+k);const ds=ymd(d),off=ds<f.d;
+    const cls=(d.getMonth()!==m?' other':'')+(off?' off':'')+(ds>=f.d&&ds<=f.end?' in':'')+(ds===f.d?' s':'')+(ds===f.end?' e':'')+(d.getDay()===0?' sun':d.getDay()===6?' sat':'');
+    h+='<span role="button" class="md'+cls+'"'+(off?' aria-disabled="true"':' data-endset="'+ds+'"')+' aria-label="'+esc(longDate(ds))+'">'+d.getDate()+'</span>'}
+  return h+'</div><div class="mhint">종료일을 눌러 주세요</div></div>'}
+function renderCalDay(){
+  const ds=calPick,de=Store.events().filter(e=>evOn(e,ds)).sort((a,b)=>(evEnd(b)>b.d)-(evEnd(a)>a.d)||evSort(a,b));
+  const it=itemsFor(ds),c=Store.checks(ds),done=it.filter(x=>c[x.id]).length,mc=Store.memos().filter(m=>m.d===ds).length;
+  let h='<h2>'+esc(longDate(ds))+(ds===todayStr()?' (오늘)':'')+'</h2>';
+  if(evForm){const f=evForm,n=dayDiff(f.d,f.end)+1;
+    h+='<div class="evform"><label for="evT">일정</label><input id="evT" type="text" maxlength="60" placeholder="무슨 일정인가요?" value="'+esc(f.t)+'">'+
+      '<label>시간 <small>(없으면 비워 두세요)</small></label>'+
+      '<div class="apbtns"><span role="button" data-ap="am" class="'+(f.ap==='am'?'on':'')+'">오전</span><span role="button" data-ap="pm" class="'+(f.ap==='pm'?'on':'')+'">오후</span></div>'+
+      '<div class="hm"><input id="evH" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="'+esc(f.h)+'"><b>시</b><input id="evM" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="'+esc(f.m)+'"><b>분</b></div>'+
+      '<div class="evhelp" id="evHelp"></div>'+
+      '<label>날짜</label><div class="drow"><span class="dk">시작일</span><span class="dpick fixed">'+esc(longDate(f.d))+'</span></div>'+
+      '<div class="drow"><span class="dk">종료일</span><span role="button" class="dpick'+(f.pick?' on':'')+'" data-endpick="1">'+esc(n>1?longDate(f.end):'같은 날 (하루)')+'</span></div>'+
+      (f.pick?miniCal(f):'')+(n>1?'<div class="endn">'+n+'일 동안</div>':'')+
+      '<div class="evbtns"><span role="button" class="ok" data-evsave="1">저장</span><span role="button" data-evcancel="1">나가기</span></div></div>';}
+  else h+=calTapped?'<button type="button" class="cbtn add" data-evadd="1">＋ '+esc(shortDate(ds))+' 일정 적기</button>':'<div class="cpick">일정을 적으려면 위 달력에서 날짜를 눌러 주세요.</div>';
+  h+=de.length?de.map(e=>'<button type="button" class="evrow" data-ev="'+esc(e.id)+'"><time>'+esc(evWhen(e))+'</time><span>'+esc(e.t)+(evRange(e)?'<small class="rng">'+esc(evRange(e))+'</small>':'')+'</span></button>'+
+      (evOpen===e.id?'<div class="evbtns">'+(evAsk===e.id?'<span style="border:0;padding:0;font-weight:700">이 일정을 지울까요?</span><span role="button" class="ok" data-evdelok="'+esc(e.id)+'">지우기</span><span role="button" data-evdelno="1">그대로 두기</span>'
+        :'<span role="button" data-evfix="'+esc(e.id)+'">고치기</span><span role="button" class="del" data-evdel="'+esc(e.id)+'">지우기</span>')+'</div>':'')).join('')
+    :'<div class="cnone">적어 둔 일정이 없어요.</div>';
+  h+='<div class="cinfo">'+(it.length?'할 일 '+it.length+'개 중 '+done+'개 했어요':'할 일이 없어요')+(mc?' · 메모 '+mc+'개':'')+'</div>'+
+    '<div class="clinks"><a class="cbtn" href="#todo" data-gotodo="'+ds+'">이 날 할 일 보기</a>'+(mc?'<a class="cbtn" href="#memo" data-gomemo="'+ds+'">이 날 메모 보기</a>':'')+'</div>';
+  $('calDay').innerHTML=h;
+}
+$('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
+$('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderCal()};
+$('calToday').onclick=()=>{const d=new Date();calY=d.getFullYear();calM=d.getMonth();calPick=todayStr();calTapped=false;evForm=null;renderCal()};
+$('calGrid').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;const again=calTapped&&calPick===b.dataset.cd&&!evForm;
+  calPick=b.dataset.cd;calTapped=true;evForm=null;evOpen=null;evAsk=null;
+  const d=new Date(calPick+'T00:00');if(d.getMonth()!==calM){calY=d.getFullYear();calM=d.getMonth()}
+  if(again)evForm=newForm(calPick);renderCal();   // 같은 날을 한 번 더 누르면 바로 일정 적기 (삼성 캘린더처럼)
+  setTimeout(()=>{const el=evForm?$('evT'):$('calDay');if(el){if(evForm)el.focus();el.scrollIntoView({block:'nearest',behavior:'smooth'})}},40)});
+function newForm(ds){const d=new Date(ds+'T00:00');return {id:null,d:ds,end:ds,t:'',ap:'',h:'',m:'',pick:false,my:d.getFullYear(),mm:d.getMonth()}}
+$('calDay').addEventListener('click',e=>{const g=x=>e.target.closest(x);let b;
+  if(g('[data-evadd]')){evForm=newForm(calPick);renderCalDay();setTimeout(()=>$('evT')&&$('evT').focus(),30);return}
+  if(g('[data-endpick]')){readForm();evForm.pick=!evForm.pick;const d=new Date(evForm.end+'T00:00');evForm.my=d.getFullYear();evForm.mm=d.getMonth();renderCalDay();return}
+  if((b=g('[data-mmv]'))){readForm();evForm.mm+=+b.dataset.mmv;if(evForm.mm<0){evForm.mm=11;evForm.my--}if(evForm.mm>11){evForm.mm=0;evForm.my++}renderCalDay();return}
+  if((b=g('[data-endset]'))){readForm();evForm.end=b.dataset.endset;evForm.pick=false;renderCalDay();return}
+  if(g('[data-evcancel]')){evForm=null;renderCalDay();return}
+  if((b=g('[data-ap]'))){readForm();evForm.ap=evForm.ap===b.dataset.ap?'':b.dataset.ap;renderCalDay();return}
+  if(g('[data-evsave]')){readForm();const f=evForm,t=f.t.trim(),tm=formTm(f);if(!t){$('evT').focus();return}
+    if(tm===null){$('evHelp').textContent='시는 1부터 12까지, 분은 0부터 59까지 숫자로 적어 주세요. 시간을 모르면 둘 다 비워 두면 돼요.';$('evH').focus();return}
+    const patch={t,tm,e:f.end>f.d?f.end:''};
+    if(f.id)Store.updateEvent(f.id,patch);else Store.addEvent(Object.assign({id:newId(),d:f.d},patch));
+    evForm=null;evOpen=null;renderCal();toast('일정을 적었어요');return}
+  if((b=g('[data-evfix]'))){const x=Store.events().find(y=>y.id===b.dataset.evfix);if(!x)return;let ap='',hh='',mm='';
+    if(x.tm){const[H,M]=x.tm.split(':').map(Number);ap=H<12?'am':'pm';hh=String((H%12)||12);mm=M?pad(M):''}
+    evForm=Object.assign(newForm(x.d),{id:x.id,end:evEnd(x),t:x.t,ap,h:hh,m:mm});renderCalDay();return}
+  if((b=g('[data-evdel]'))){evAsk=b.dataset.evdel;renderCalDay();return}
+  if(g('[data-evdelno]')){evAsk=null;renderCalDay();return}
+  if((b=g('[data-evdelok]'))){Store.removeEvent(b.dataset.evdelok);evAsk=null;evOpen=null;renderCal();toast('지웠어요');return}
+  if((b=g('[data-ev]'))){evOpen=evOpen===b.dataset.ev?null:b.dataset.ev;evAsk=null;renderCalDay();return}
+  if((b=g('[data-gotodo]'))){sel=b.dataset.gotodo;return}
+  if((b=g('[data-gomemo]'))){const ds=b.dataset.gomemo;setTimeout(()=>{const days=[...new Set(Store.memos().map(m=>m.d))].sort().reverse();const i=days.indexOf(ds);if(i>=mDays){mDays=i+1;renderMemo()}
+    const el=document.getElementById('d'+ds);if(el){el.scrollIntoView({block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},60);return}
+});
+/* ---------- 앱을 열면 "오늘" 안내가 먼저 크게 떠요 (오늘 일정 + 오늘 할 일) ---------- */
+let popShownAt=0,hiddenAt=0;
+function hello(){const h=new Date().getHours();return h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'편안한 저녁이에요'}
+function openTodayPop(){
+  if(Store.locked||!Store.ready&&!Store.data.base)return;
+  const t=todayStr(),evs=Store.events().filter(e=>evOn(e,t)).sort(evSort),it=itemsFor(t),c=Store.checks(t);
+  let h='<div class="tphead"><h2 id="tpTitle">'+hello()+'</h2><p>오늘은 '+esc(longDate(t))+'이에요</p></div>';
+  h+='<section><h3>오늘 일정</h3>'+(evs.length?evs.map(e=>'<div class="tpev"><time>'+esc(evWhen(e))+'</time><span>'+esc(e.t)+(evRange(e)?'<small class="rng">'+esc(evRange(e))+'</small>':'')+'</span></div>').join(''):'<div class="tpnone">오늘 적어 둔 일정은 없어요.</div>')+'</section>';
+  h+='<section><h3>오늘 할 일</h3>'+(it.length?SLOTS.map(sl=>{const xs=it.filter(x=>x.s===sl.k);if(!xs.length)return '';
+    return '<div class="tpslot">'+sl.name+'</div>'+xs.map(x=>'<div class="tptd'+(c[x.id]?' done':'')+'"><i>'+(c[x.id]?'✓':'')+'</i>'+esc(x.t)+'</div>').join('')}).join(''):'<div class="tpnone">오늘 할 일이 없어요.</div>')+'</section>';
+  h+='<button type="button" class="tpok" id="tpOk">확인했어요</button>';
+  $('tpBox').innerHTML=h;$('todayPop').hidden=false;popShownAt=Date.now();
+  $('tpOk').onclick=()=>{$('todayPop').hidden=true;if(location.hash==='#write'||evForm)return;   // 쓰던 글이 있으면 그 화면 그대로
+    if(location.hash)location.hash='';else show()};
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();
+  else if(hiddenAt&&Date.now()-hiddenAt>10e3)Store.load(()=>{refresh();openTodayPop()})});   // 앱을 다시 열 때마다 먼저 보여 줘요 (10초 안에 돌아오면 그대로)
 function show(keep){
   const h=location.hash;
   $('gate').hidden=!Store.locked;
-  if(Store.locked){['viewHome','viewDad','viewMemo','viewEdit'].forEach(x=>$(x).hidden=true);$('pen').hidden=true;
+  if(Store.locked){['viewHome','viewCal','viewDad','viewMemo','viewEdit'].forEach(x=>$(x).hidden=true);$('pen').hidden=true;
     if(!$('keyIn'))$('gate').innerHTML=keyBox('처음 한 번 비밀 글자를 넣어 주세요. 이 폰이 기억해서 다음부터는 그냥 열려요.');return}
   $('gate').innerHTML='';
-  const v=h==='#edit'?'edit':h==='#todo'?'todo':(h==='#memo'||h==='#write')?'memo':'home';
+  const v=h==='#edit'?'edit':h==='#todo'?'todo':h==='#cal'?'cal':(h==='#memo'||h==='#write')?'memo':'home';
   if(h!=='#write'&&!$('editor').hidden){stopMic();$('editor').hidden=true;$('nudge').hidden=true}  // 휴대폰 뒤로 가기: 적던 글은 남겨 두고 닫아요
-  $('viewHome').hidden=v!=='home';$('viewDad').hidden=v!=='todo';$('viewMemo').hidden=v!=='memo';$('viewEdit').hidden=v!=='edit';
-  if(v==='edit')renderEdit();else if(v==='todo')render();else if(v==='memo')renderMemo();else renderHome();
+  $('viewHome').hidden=v!=='home';$('viewCal').hidden=v!=='cal';$('viewDad').hidden=v!=='todo';$('viewMemo').hidden=v!=='memo';$('viewEdit').hidden=v!=='edit';
+  if(v==='edit')renderEdit();else if(v==='cal')renderCal();else if(v==='todo')render();else if(v==='memo')renderMemo();else renderHome();
   if(!keep)scrollTo(0,0);
 }
 addEventListener('hashchange',show);
@@ -732,7 +970,7 @@ setInterval(()=>{if(document.visibilityState==='visible')Store.load(refresh)},18
 
 {const d=new Date();$('dateTxt').textContent=WD[d.getDay()]+'요일 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일'}
 if(!location.hash||location.hash==='#')show();
-Store.load(()=>show(true));
+Store.load(()=>{show(true);openTodayPop()});
 
 /* 홈 화면 앱으로 쓸 수 있게 */
 /* 시험용 주소라 홈 화면 앱 설정은 쓰지 않아요 */
