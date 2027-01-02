@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="오늘 할 일">
 <title>캘린더·오늘 안내 시안</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f6eedb,#1b1a16);
@@ -543,8 +543,10 @@ const Store={
   load(done){
     fetch(API+'?api=all&key='+encodeURIComponent(getKey()),{cache:'no-store'})
       .then(r=>r.json())
-      .then(d=>{if(d&&d.locked){this.locked=true;hideErr();done&&done();return}
-        if(!d||d.error||!d.base)throw new Error('load');this.locked=false;this.data=d;this.ready=true;hideErr();done&&done()})
+      .then(d=>{if(d&&d.locked){this.locked=true;try{localStorage.removeItem('dadTodo.cache')}catch(_){}hideErr();done&&done();return}
+        if(!d||d.error||!d.base)throw new Error('load');this.locked=false;this.data=d;this.ready=true;hideErr();
+        try{localStorage.setItem('dadTodo.cache',JSON.stringify(d))}catch(_){}   // 다음에 켤 때 바로 보여 주려고 이 폰에 한 벌 둬요
+        done&&done()})
       .catch(()=>showErr('할 일을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
   },
   /* 바꾼 것은 차례대로 하나씩 보내요 (빨리 두 번 눌러도 순서가 섞이지 않게) */
@@ -932,8 +934,6 @@ function renderCalDay(){
       ('<div class="evbtns">'+(evAsk===e.id?'<span style="border:0;padding:0;font-weight:700">이 일정을 지울까요?</span><span role="button" class="ok" data-evdelok="'+esc(e.id)+'">지우기</span><span role="button" data-evdelno="1">그대로 두기</span>'
         :'<span role="button" data-evfix="'+esc(e.id)+'">고치기</span><span role="button" class="del" data-evdel="'+esc(e.id)+'">지우기</span>')+'</div>')).join('')
     :'<div class="cnone">적어 둔 일정이 없어요.</div>';
-  h+='<div class="cinfo">'+(it.length?'할 일 '+it.length+'개 중 '+done+'개 했어요':'할 일이 없어요')+(mc?' · 메모 '+mc+'개':'')+'</div>'+
-    '<div class="clinks"><a class="cbtn" href="#todo" data-gotodo="'+ds+'">이 날 할 일 보기</a>'+(mc?'<a class="cbtn" href="#memo" data-gomemo="'+ds+'">이 날 메모 보기</a>':'')+'</div>';
   $('calDay').innerHTML=h;
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
@@ -971,12 +971,14 @@ $('calDay').addEventListener('click',e=>{const g=x=>e.target.closest(x);let b;
 /* ---------- 앱을 열면 "오늘" 안내가 먼저 크게 떠요 (오늘 일정 + 오늘 할 일) ---------- */
 let popShownAt=0,hiddenAt=0;
 function hello(){const h=new Date().getHours();return h<11?'좋은 아침이에요':h<17?'좋은 오후예요':'편안한 저녁이에요'}
-function openTodayPop(){
-  if(Store.locked||!Store.ready&&!Store.data.base)return;
+function openTodayPop(onlyIfOpen){
+  if(Store.locked){$('todayPop').hidden=true;return}
+  if(onlyIfOpen&&$('todayPop').hidden)return;
+  const wait=!Store.ready,ld='<div class="tpnone">불러오는 중이에요…</div>';
   const t=todayStr(),evs=Store.events().filter(e=>evOn(e,t)).sort(evSort),it=itemsFor(t,true),c=Store.checks(t);   // 일정은 위 '오늘 일정'에 따로 보여요
   let h='<div class="tphead"><h2 id="tpTitle">'+hello()+'</h2><p>오늘은 '+esc(longDate(t))+'이에요</p></div>';
-  h+='<section><h3>오늘 일정</h3>'+(evs.length?evs.map(e=>'<div class="tpev"><time>'+esc(evWhen(e))+'</time><span>'+esc(e.t)+(evRange(e)?'<small class="rng">'+esc(evRange(e))+'</small>':'')+'</span></div>').join(''):'<div class="tpnone">오늘 적어 둔 일정은 없어요.</div>')+'</section>';
-  h+='<section><h3>오늘 할 일</h3>'+(it.length?SLOTS.map(sl=>{const xs=it.filter(x=>x.s===sl.k);if(!xs.length)return '';
+  h+='<section><h3>오늘 일정</h3>'+(wait?ld:evs.length?evs.map(e=>'<div class="tpev"><time>'+esc(evWhen(e))+'</time><span>'+esc(e.t)+(evRange(e)?'<small class="rng">'+esc(evRange(e))+'</small>':'')+'</span></div>').join(''):'<div class="tpnone">오늘 적어 둔 일정은 없어요.</div>')+'</section>';
+  h+='<section><h3>오늘 할 일</h3>'+(wait?ld:it.length?SLOTS.map(sl=>{const xs=it.filter(x=>x.s===sl.k);if(!xs.length)return '';
     return '<div class="tpslot">'+sl.name+'</div>'+xs.map(x=>'<div class="tptd'+(c[x.id]?' done':'')+'"><i>'+(c[x.id]?'✓':'')+'</i>'+esc(x.t)+'</div>').join('')}).join(''):'<div class="tpnone">오늘 할 일이 없어요.</div>')+'</section>';
   h+='<button type="button" class="tpok" id="tpOk">확인했어요</button>';
   $('tpBox').innerHTML=h;$('todayPop').hidden=false;popShownAt=Date.now();
@@ -984,7 +986,7 @@ function openTodayPop(){
     if(location.hash)location.hash='';else show()};
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();
-  else if(hiddenAt&&Date.now()-hiddenAt>10e3)Store.load(()=>{refresh();openTodayPop()})});   // 앱을 다시 열 때마다 먼저 보여 줘요 (10초 안에 돌아오면 그대로)
+  else if(hiddenAt&&Date.now()-hiddenAt>10e3){openTodayPop();Store.load(()=>{refresh();openTodayPop(true)})}});   // 먼저 바로 띄우고, 새로 읽으면 내용만 바꿔요   // 앱을 다시 열 때마다 먼저 보여 줘요 (10초 안에 돌아오면 그대로)
 function show(keep){
   const h=location.hash;
   $('gate').hidden=!Store.locked;
@@ -1010,8 +1012,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible')Store.load(refresh)},180000);
 
 {const d=new Date();$('dateTxt').textContent=WD[d.getDay()]+'요일 · '+(d.getMonth()+1)+'월 '+d.getDate()+'일'}
-if(!location.hash||location.hash==='#')show();
-Store.load(()=>{show(true);openTodayPop()});
+/* 켜자마자 "오늘" 안내부터: 지난번에 읽어 둔 것으로 바로 보여 주고, 시트에서 새로 읽으면 내용만 바꿔요 */
+try{const c=JSON.parse(localStorage.getItem('dadTodo.cache')||'null');if(c&&c.base){Store.data=c;Store.ready=true}}catch(_){}
+if(Store.ready)show(true);else if(!location.hash||location.hash==='#')show();
+openTodayPop();
+Store.load(()=>{show(true);openTodayPop(true)});
 
 /* 홈 화면 앱으로 쓸 수 있게 */
 

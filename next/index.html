@@ -899,8 +899,6 @@ function renderCalDay(){
       ('<div class="evbtns">'+(evAsk===e.id?'<span style="border:0;padding:0;font-weight:700">이 일정을 지울까요?</span><span role="button" class="ok" data-evdelok="'+esc(e.id)+'">지우기</span><span role="button" data-evdelno="1">그대로 두기</span>'
         :'<span role="button" data-evfix="'+esc(e.id)+'">고치기</span><span role="button" class="del" data-evdel="'+esc(e.id)+'">지우기</span>')+'</div>')).join('')
     :'<div class="cnone">적어 둔 일정이 없어요.</div>';
-  h+='<div class="cinfo">'+(it.length?'할 일 '+it.length+'개 중 '+done+'개 했어요':'할 일이 없어요')+(mc?' · 메모 '+mc+'개':'')+'</div>'+
-    '<div class="clinks"><a class="cbtn" href="#todo" data-gotodo="'+ds+'">이 날 할 일 보기</a>'+(mc?'<a class="cbtn" href="#memo" data-gomemo="'+ds+'">이 날 메모 보기</a>':'')+'</div>';
   $('calDay').innerHTML=h;
 }
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
