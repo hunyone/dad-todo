@@ -337,7 +337,8 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .calday .evbtns{display:flex;gap:10px;margin:-2px 0 10px;flex-wrap:wrap}
 .calday .evbtns span,.calday .cbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:2px solid #55363a;border-radius:10px;font-size:18px;font-weight:700;color:#55363a;background:#fff;text-decoration:none}
 .calday .cbtn.add{background:#1a73e8;border-color:#1a73e8;color:#fff;width:100%;min-height:58px;font-size:21px;margin:6px 0 12px}
-.calday .evbtns .del{border-color:#c9b8ba;color:#8a6f73;margin-left:auto}
+.calday .evbtns .del{border-color:#c62828;color:#c62828}
+.calday .evrow+.evbtns span{flex:1 1 0;min-height:52px;font-size:20px}
 .calday .evbtns .ok{background:#e91e63;border-color:#e91e63;color:#fff}
 .calday .cnone{font-size:19px;color:#777;margin:4px 0 8px}
 .calday .cinfo{font-size:19px;margin:14px 0 8px;color:#55363a}
@@ -888,8 +889,8 @@ function renderCalDay(){
       '<div class="evbtns"><span role="button" class="ok" data-evsave="1">저장</span><span role="button" data-evcancel="1">나가기</span></div></div>';}
   else h+=calTapped?'<button type="button" class="cbtn add" data-evadd="1">＋ '+esc(shortDate(ds))+' 일정 적기</button>':'<div class="cpick">일정을 적으려면 위 달력에서 날짜를 눌러 주세요.</div>';
   h+=de.length?de.map(e=>'<button type="button" class="evrow" data-ev="'+esc(e.id)+'"><time>'+esc(evWhen(e))+'</time><span>'+esc(e.t)+(evRange(e)?'<small class="rng">'+esc(evRange(e))+'</small>':'')+'</span></button>'+
-      (evOpen===e.id?'<div class="evbtns">'+(evAsk===e.id?'<span style="border:0;padding:0;font-weight:700">이 일정을 지울까요?</span><span role="button" class="ok" data-evdelok="'+esc(e.id)+'">지우기</span><span role="button" data-evdelno="1">그대로 두기</span>'
-        :'<span role="button" data-evfix="'+esc(e.id)+'">고치기</span><span role="button" class="del" data-evdel="'+esc(e.id)+'">지우기</span>')+'</div>':'')).join('')
+      ('<div class="evbtns">'+(evAsk===e.id?'<span style="border:0;padding:0;font-weight:700">이 일정을 지울까요?</span><span role="button" class="ok" data-evdelok="'+esc(e.id)+'">지우기</span><span role="button" data-evdelno="1">그대로 두기</span>'
+        :'<span role="button" data-evfix="'+esc(e.id)+'">고치기</span><span role="button" class="del" data-evdel="'+esc(e.id)+'">지우기</span>')+'</div>')).join('')
     :'<div class="cnone">적어 둔 일정이 없어요.</div>';
   h+='<div class="cinfo">'+(it.length?'할 일 '+it.length+'개 중 '+done+'개 했어요':'할 일이 없어요')+(mc?' · 메모 '+mc+'개':'')+'</div>'+
     '<div class="clinks"><a class="cbtn" href="#todo" data-gotodo="'+ds+'">이 날 할 일 보기</a>'+(mc?'<a class="cbtn" href="#memo" data-gomemo="'+ds+'">이 날 메모 보기</a>':'')+'</div>';
@@ -919,7 +920,7 @@ $('calDay').addEventListener('click',e=>{const g=x=>e.target.closest(x);let b;
   if((b=g('[data-evfix]'))){const x=Store.events().find(y=>y.id===b.dataset.evfix);if(!x)return;let ap='',hh='',mm='';
     if(x.tm){const[H,M]=x.tm.split(':').map(Number);ap=H<12?'am':'pm';hh=String((H%12)||12);mm=M?pad(M):''}
     evForm=Object.assign(newForm(x.d),{id:x.id,end:evEnd(x),t:x.t,ap,h:hh,m:mm});renderCalDay();return}
-  if((b=g('[data-evdel]'))){evAsk=b.dataset.evdel;renderCalDay();return}
+  if((b=g('[data-evdel]'))){evAsk=b.dataset.evdel;evForm=null;renderCalDay();return}
   if(g('[data-evdelno]')){evAsk=null;renderCalDay();return}
   if((b=g('[data-evdelok]'))){Store.removeEvent(b.dataset.evdelok);evAsk=null;evOpen=null;renderCal();toast('지웠어요');return}
   if((b=g('[data-ev]'))){evOpen=evOpen===b.dataset.ev?null:b.dataset.ev;evAsk=null;renderCalDay();return}
