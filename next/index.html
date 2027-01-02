@@ -259,7 +259,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .home nav a{min-height:120px!important;font-size:clamp(40px,11vw,64px)!important}
 /* 캘린더 */
 .calbar{display:flex;align-items:center;gap:6px;padding:12px 12px 8px}
-.calbar b{flex:1;text-align:center;font-size:clamp(26px,6.5vw,34px)}
+.calbar b{flex:1;min-width:0;white-space:nowrap;text-align:center;font-size:clamp(24px,6.5vw,34px)}
 .calbar button{min-width:52px;min-height:52px;border:2px solid #c9c2a6;background:#fffdf0;font-size:28px;color:#55363a;border-radius:10px}
 .calbar .caltd{font-size:18px;font-weight:700;padding:0 12px}
 .calwd,.calgrid{display:grid;grid-template-columns:repeat(7,1fr)}
@@ -837,7 +837,7 @@ function formTm(f){const h=String(f.h||'').trim(),m=String(f.m||'').trim();if(!h
   if(ap==='pm'&&H<12)H+=12;if(ap==='am'&&H===12)H=0;return pad(H)+':'+pad(M)}
 function readForm(){if(!evForm||!$('evT'))return;evForm.t=$('evT').value;evForm.h=$('evH').value;evForm.m=$('evM').value}
 function renderCal(){
-  $('calTitle').textContent=calY+'년 '+(calM+1)+'월';
+  $('calTitle').textContent=String(calY).slice(2)+'년 '+(calM+1)+'월';
   const first=new Date(calY,calM,1),start=new Date(calY,calM,1-first.getDay());
   const weeks=Math.ceil((first.getDay()+new Date(calY,calM+1,0).getDate())/7);
   const t=todayStr(),evs=Store.events(),ms=Store.memos();let html='';
@@ -867,7 +867,7 @@ function renderCal(){
 }
 /* 끝나는 날 고르는 작은 달력 */
 function miniCal(f){const y=f.my,m=f.mm,first=new Date(y,m,1),st=new Date(y,m,1-first.getDay()),wk=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7);
-  let h='<div class="mini"><div class="mbar"><span role="button" data-mmv="-1" aria-label="지난달">‹</span><b>'+y+'년 '+(m+1)+'월</b><span role="button" data-mmv="1" aria-label="다음달">›</span></div>'+
+  let h='<div class="mini"><div class="mbar"><span role="button" data-mmv="-1" aria-label="지난달">‹</span><b>'+String(y).slice(2)+'년 '+(m+1)+'월</b><span role="button" data-mmv="1" aria-label="다음달">›</span></div>'+
     '<div class="mwd"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div><div class="mgrid">';
   for(let k=0;k<wk*7;k++){const d=new Date(st);d.setDate(st.getDate()+k);const ds=ymd(d),off=ds<f.d;
     const cls=(d.getMonth()!==m?' other':'')+(off?' off':'')+(ds>=f.d&&ds<=f.end?' in':'')+(ds===f.d?' s':'')+(ds===f.end?' e':'')+(d.getDay()===0?' sun':d.getDay()===6?' sat':'');
