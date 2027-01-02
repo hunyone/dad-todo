@@ -298,6 +298,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .evform .hm{display:flex;align-items:center;gap:8px}
 .evform .hm input{width:5.5em;flex:none;text-align:center;font-size:30px;padding:8px}
 .evform .hm b{font-size:24px;margin-right:6px}
+.evform .evbtns span{min-height:60px;font-size:22px;padding:0 24px}
 .endrow{display:flex;align-items:center;gap:10px;font-size:21px}
 .endrow b{flex:1;text-align:center}
 .endrow span[role=button]{display:flex;align-items:center;justify-content:center;min-width:60px;min-height:56px;border:2px solid #55363a;border-radius:10px;font-size:30px;color:#55363a;background:#fff}
@@ -884,7 +885,7 @@ function renderCalDay(){
     h+='<div class="evform"><label for="evT">일정</label><input id="evT" type="text" maxlength="60" placeholder="무슨 일정인가요?" value="'+esc(f.t)+'">'+
       '<label>시간 <small>(없으면 비워 두세요)</small></label>'+
       '<div class="apbtns"><span role="button" data-ap="am" class="'+(f.ap==='am'?'on':'')+'">오전</span><span role="button" data-ap="pm" class="'+(f.ap==='pm'?'on':'')+'">오후</span></div>'+
-      '<div class="hm"><input id="evH" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="10" value="'+esc(f.h)+'"><b>시</b><input id="evM" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" value="'+esc(f.m)+'"><b>분</b></div>'+
+      '<div class="hm"><input id="evH" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="'+esc(f.h)+'"><b>시</b><input id="evM" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="'+esc(f.m)+'"><b>분</b></div>'+
       '<div class="evhelp" id="evHelp"></div>'+
       '<label>날짜</label><div class="endrow"><span>'+esc(shortDate(f.d))+' 부터</span></div>'+
       '<div class="endrow"><span role="button" data-endmv="-1" aria-label="끝나는 날 하루 당기기" class="'+(n<=1?'dim':'')+'">‹</span><b>'+esc(longDate(f.end))+' 까지</b><span role="button" data-endmv="1" aria-label="끝나는 날 하루 늘리기">›</span></div>'+
