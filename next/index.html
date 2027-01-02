@@ -424,7 +424,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
   <div id="viewMemo" hidden>
     <div class="box">
       <header class="top"><h1>메모장</h1><a class="homebtn" href="#">처음으로</a></header>
-      <div class="mtools">
+      <div class="mtools" style="display:none"><!-- 찾기·날짜로 가기는 Hun 요청으로 숨김 (2027-01-02) -->
         <button type="button" id="mFind"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>찾기</button>
         <label><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>날짜로 가기<input type="date" id="mDate" aria-label="날짜로 가기"></label>
       </div>
