@@ -260,7 +260,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .look2 .home nav a{border-color:#55363a;color:#55363a;background:#efebc9}
 
 .home nav{gap:12px}
-.home nav a{min-height:120px!important;font-size:clamp(40px,11vw,64px)!important}
+.home nav a{min-height:104px!important;font-size:clamp(38px,10.5vw,60px)!important}
 /* 캘린더 */
 .calbar{display:flex;align-items:center;gap:6px;padding:12px 12px 8px}
 .calbar b{flex:1;min-width:0;white-space:nowrap;text-align:center;font-size:clamp(24px,6.5vw,34px)}
@@ -295,6 +295,10 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .calc .ev.none{background:none;min-height:15px}
 .calc .ev{font-size:11px!important;line-height:1.35!important}
 .calc .ev .et{font-style:normal;font-weight:800;margin-right:2px}
+.jpv{margin:16px}
+.jpv .ja{font-size:clamp(26px,6.5vw,34px)!important}
+.jpv .ko{font-size:clamp(20px,5vw,24px)!important}
+.jpnone{list-style:none;font-size:20px;color:#777}
 .evitem{display:flex;gap:10px;align-items:flex-start;background:#e8f0fe;border-radius:10px;padding:12px 10px 12px 14px;margin-bottom:8px}
 .evtxt{flex:1;min-width:0}
 .evtxt time{display:block;font-size:17px;font-weight:700;color:#1558b0;margin-bottom:2px}
@@ -394,6 +398,7 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
         <a href="#cal" class="hcal">캘린더<span></span></a>
         <a href="#memo">메모장<span></span></a>
         <a href="#todo">할 일<span></span></a>
+        <a href="#jp">일본어<span></span></a>
       </nav>
       <div class="space"></div>
     </div>
@@ -407,6 +412,15 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
       <div class="calwd"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
       <div class="calgrid" id="calGrid"></div>
       <section class="calday" id="calDay"></section>
+    </div>
+  </div>
+
+  <!-- 오늘의 일본어 -->
+  <div id="viewJp" hidden>
+    <div class="box">
+      <header class="top"><h1>일본어</h1><a class="homebtn" href="#">처음으로</a></header>
+      <section class="jp jpv"><h2 id="jpTitle">오늘의 일본어</h2><ol id="jpList2"></ol></section>
+      <div class="space"></div>
     </div>
   </div>
 
@@ -587,7 +601,7 @@ function render(){
   $('toToday').hidden=sel===t;
 
   const jp=Store.japanese(sel);
-  $('jpBox').hidden=!jp.length;
+  $('jpBox').hidden=true;   // 일본어는 첫 화면 '일본어' 버튼으로 옮겼어요
   $('jpList').innerHTML=jp.map(([ja,yo,ko])=>'<li><div class="ja" lang="ja">'+esc(ja)+'</div><div class="yo" lang="ja">'+esc(yo)+'</div><div class="ko">'+esc(ko)+'</div></li>').join('');
 
   const it=itemsFor(sel),c=Store.checks(sel);
@@ -853,7 +867,7 @@ const evEnd=e=>e.e&&e.e>e.d?e.e:e.d;
 const evOn=(e,ds)=>e.d<=ds&&ds<=evEnd(e);          // 여러 날 일정은 시작일부터 끝나는 날까지
 const shortDate=ds=>{const d=new Date(ds+'T00:00');return (d.getMonth()+1)+'월 '+d.getDate()+'일'};
 const evRange=e=>evEnd(e)>e.d?shortDate(e.d)+' ~ '+shortDate(evEnd(e)):'';
-const tmShort=tm=>{const[h,m]=tm.split(':').map(Number);return h+'시'+(m?m:'')};   // 달력 칸 띠에 짧게: 16시, 9시30
+const tmShort=tm=>{const[h,m]=tm.split(':').map(Number);return m?h+':'+pad(m):h+'시'};   // 달력 칸 띠에 짧게: 16시, 15:45
 const evWhen=e=>e.tm?ampm(e.tm):(evEnd(e)>e.d?'여러 날':'하루 종일');
 /* 시간: [오전][오후] 버튼 + 시·분 숫자 칸. 둘 다 비우면 하루 종일 */
 function formTm(f){const h=String(f.h||'').trim(),m=String(f.m||'').trim();if(!h&&!m)return '';
@@ -972,16 +986,19 @@ function openTodayPop(onlyIfOpen){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();
   else if(hiddenAt&&Date.now()-hiddenAt>10e3){openTodayPop();Store.load(()=>{refresh();openTodayPop(true)})}});   // 먼저 바로 띄우고, 새로 읽으면 내용만 바꿔요   // 앱을 다시 열 때마다 먼저 보여 줘요 (10초 안에 돌아오면 그대로)
+function renderJp(){const t=todayStr(),jp=Store.japanese(t);
+  $('jpTitle').textContent='오늘의 일본어';
+  $('jpList2').innerHTML=jp.length?jp.map(([ja,yo,ko])=>'<li><div class="ja" lang="ja">'+esc(ja)+'</div><div class="yo" lang="ja">'+esc(yo)+'</div><div class="ko">'+esc(ko)+'</div></li>').join(''):'<li class="jpnone">오늘 문장은 아직 없어요.</li>'}
 function show(keep){
   const h=location.hash;
   $('gate').hidden=!Store.locked;
-  if(Store.locked){['viewHome','viewCal','viewDad','viewMemo','viewEdit'].forEach(x=>$(x).hidden=true);$('pen').hidden=true;
+  if(Store.locked){['viewHome','viewCal','viewJp','viewDad','viewMemo','viewEdit'].forEach(x=>$(x).hidden=true);$('pen').hidden=true;
     if(!$('keyIn'))$('gate').innerHTML=keyBox('처음 한 번 비밀 글자를 넣어 주세요. 이 폰이 기억해서 다음부터는 그냥 열려요.');return}
   $('gate').innerHTML='';
-  const v=h==='#edit'?'edit':h==='#todo'?'todo':h==='#cal'?'cal':(h==='#memo'||h==='#write')?'memo':'home';
+  const v=h==='#edit'?'edit':h==='#todo'?'todo':h==='#cal'?'cal':h==='#jp'?'jp':(h==='#memo'||h==='#write')?'memo':'home';
   if(h!=='#write'&&!$('editor').hidden){stopMic();$('editor').hidden=true;$('nudge').hidden=true}  // 휴대폰 뒤로 가기: 적던 글은 남겨 두고 닫아요
-  $('viewHome').hidden=v!=='home';$('viewCal').hidden=v!=='cal';$('viewDad').hidden=v!=='todo';$('viewMemo').hidden=v!=='memo';$('viewEdit').hidden=v!=='edit';
-  if(v==='edit')renderEdit();else if(v==='cal')renderCal();else if(v==='todo')render();else if(v==='memo')renderMemo();else renderHome();
+  $('viewHome').hidden=v!=='home';$('viewCal').hidden=v!=='cal';$('viewJp').hidden=v!=='jp';$('viewDad').hidden=v!=='todo';$('viewMemo').hidden=v!=='memo';$('viewEdit').hidden=v!=='edit';
+  if(v==='edit')renderEdit();else if(v==='cal')renderCal();else if(v==='jp')renderJp();else if(v==='todo')render();else if(v==='memo')renderMemo();else renderHome();
   if(!keep)scrollTo(0,0);
 }
 addEventListener('hashchange',show);
