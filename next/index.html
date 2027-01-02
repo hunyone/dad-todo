@@ -212,6 +212,8 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .pmic svg{width:26px;height:26px}
 .pmic.on{background:#e91e63;border-radius:50%}
 .ptitle{flex:none;display:flex;align-items:center;background:#f0d9b5}
+.psave{flex:none;display:block;width:100%;min-height:68px;border:0;border-bottom:3px solid #55363a;background:#e91e63;color:#fff;font:inherit;font-size:26px;font-weight:800;letter-spacing:.02em}
+.psave:active{filter:brightness(.92)}
 .ptitle input{flex:1;border:0;background:none;padding:0 18px;min-height:64px;font:inherit;font-size:26px;font-weight:400;color:#1c1714}
 .ptitle input::placeholder{color:#b9a48a}
 .ptitle button{width:60px;height:60px;border:0;background:none;color:#1c1714;display:flex;align-items:center;justify-content:center}
@@ -445,7 +447,8 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
       <span class="pwhen" id="edWhen"></span>
       <button type="button" class="pmic" id="edMic" aria-label="말로 적기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
     </div>
-    <div class="ptitle"><input type="text" id="edTitle" data-live maxlength="80" placeholder="제목없음" aria-label="제목"><button type="button" id="edTitleX" aria-label="제목 지우기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+    <button type="button" class="psave" id="edSave">저장하고 목록으로 가기</button>
+    <div class="ptitle" style="display:none"><input type="text" id="edTitle" data-live maxlength="80" placeholder="제목없음" aria-label="제목"><button type="button" id="edTitleX" aria-label="제목 지우기"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
     <div class="pbody">
       <span class="pcount" id="edCount">0, 1</span>
       <textarea id="memoText" data-live maxlength="2000" placeholder="누구랑, 어디서, 무엇을 할 건지 적으세요&#10;&#10;예시)&#10;누구랑: 친구랑&#10;어디서: 시내 카페에서&#10;뭐 했어요: 이야기하다가 &quot;○○&quot; 책을 추천해 줌" aria-label="메모 내용"></textarea>
@@ -765,8 +768,8 @@ function openEditor(id){
   const dr=getDraft();
   $('micNote').textContent='';
   let title='',body='';
-  if(dr&&(dr.id||null)===editId&&dr.body!=null){title=dr.title||'';body=dr.body}
-  else if(x){const ls=x.t.split('\n');if(ls[0]&&!LRE.test(ls[0])&&ls.length>1){title=ls[0];body=ls.slice(1).join('\n')}else body=x.t}
+  if(dr&&(dr.id||null)===editId&&dr.body!=null){body=(dr.title?dr.title+'\n':'')+dr.body}
+  else if(x)body=x.t;   // 제목 줄은 없앴어요: 예전 메모의 첫 줄(제목)도 본문 맨 위에 그대로 보여요
   else body='';
   $('edWhen').textContent=x?longDate(x.d)+' '+ampm(x.tm):longDate(todayStr())+' · 지금';
   $('edTitle').value=title;$('memoText').value=body;count();
@@ -788,6 +791,7 @@ function doSave(){
 }
 /* 뒤로(←) = 저장하고 나가기 */
 $('edBack').onclick=()=>doSave();
+$('edSave').onclick=()=>doSave();
 /* 휴대폰 뒤로 가기 버튼으로 나가도 적던 글은 남아요(다음에 열면 그대로) */
 
 /* 말로 적기: 크롬의 음성 인식. 글자가 커서 자리에 들어가요. 안 되는 폰이면 글자판 마이크 안내 */
