@@ -298,7 +298,8 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .evform .hm{display:flex;align-items:center;gap:8px}
 .evform .hm input{flex:1 1 0;min-width:0;width:auto;text-align:center;font-size:28px;padding:8px 4px}
 .evform .hm b{flex:none;font-size:22px;margin-right:4px}
-.calday .evform .evbtns span{min-height:62px;font-size:23px;padding:0 28px;flex:1}
+.calday .evform .evbtns{flex-wrap:nowrap;align-items:stretch;margin:6px 0 0}
+.calday .evform .evbtns span{min-height:62px;font-size:23px;padding:0 12px;flex:1 1 0;margin:0}
 .endrow{display:flex;align-items:center;gap:10px;font-size:21px}
 .endrow b{flex:1;text-align:center}
 .endrow span[role=button]{display:flex;align-items:center;justify-content:center;min-width:60px;min-height:56px;border:2px solid #55363a;border-radius:10px;font-size:30px;color:#55363a;background:#fff}
@@ -306,10 +307,12 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .endn{text-align:center;font-size:18px;color:#1558b0;font-weight:700}
 .cpick{font-size:20px;color:#55363a;background:#efebc9;border-radius:10px;padding:14px;margin:4px 0 12px;text-align:center}
 .drow{display:flex;align-items:center;gap:10px;font-size:21px}
-.drow .dk{flex:none;width:5.2em;font-size:18px;color:#777}
+.drow .dk{flex:none;width:3.6em;font-size:20px;font-weight:700;color:#55363a}
 .drow b{flex:1}
 .dpick{flex:1;display:flex;align-items:center;min-height:56px;padding:0 14px;border:2px solid #55363a;border-radius:10px;background:#fff;font-size:21px;font-weight:700;color:#55363a}
 .dpick.on{background:#55363a;color:#fff}
+.dpick.fixed{border-color:#c9c2a6;background:#f6f3e6}
+.drow+.drow{margin-top:8px}
 .mini{border:2px solid #55363a;border-radius:12px;background:#fffdf5;padding:6px}
 .mini .mbar{display:flex;align-items:center;gap:6px}
 .mini .mbar b{flex:1;text-align:center;font-size:22px}
@@ -902,7 +905,7 @@ function miniCal(f){const y=f.my,m=f.mm,first=new Date(y,m,1),st=new Date(y,m,1-
   for(let k=0;k<wk*7;k++){const d=new Date(st);d.setDate(st.getDate()+k);const ds=ymd(d),off=ds<f.d;
     const cls=(d.getMonth()!==m?' other':'')+(off?' off':'')+(ds>=f.d&&ds<=f.end?' in':'')+(ds===f.d?' s':'')+(ds===f.end?' e':'')+(d.getDay()===0?' sun':d.getDay()===6?' sat':'');
     h+='<span role="button" class="md'+cls+'"'+(off?' aria-disabled="true"':' data-endset="'+ds+'"')+' aria-label="'+esc(longDate(ds))+'">'+d.getDate()+'</span>'}
-  return h+'</div><div class="mhint">끝나는 날을 눌러 주세요</div></div>'}
+  return h+'</div><div class="mhint">종료일을 눌러 주세요</div></div>'}
 function renderCalDay(){
   const ds=calPick,de=Store.events().filter(e=>evOn(e,ds)).sort((a,b)=>(evEnd(b)>b.d)-(evEnd(a)>a.d)||evSort(a,b));
   const it=itemsFor(ds),c=Store.checks(ds),done=it.filter(x=>c[x.id]).length,mc=Store.memos().filter(m=>m.d===ds).length;
@@ -913,10 +916,10 @@ function renderCalDay(){
       '<div class="apbtns"><span role="button" data-ap="am" class="'+(f.ap==='am'?'on':'')+'">오전</span><span role="button" data-ap="pm" class="'+(f.ap==='pm'?'on':'')+'">오후</span></div>'+
       '<div class="hm"><input id="evH" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="'+esc(f.h)+'"><b>시</b><input id="evM" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="'+esc(f.m)+'"><b>분</b></div>'+
       '<div class="evhelp" id="evHelp"></div>'+
-      '<label>날짜</label><div class="drow"><span class="dk">시작</span><b>'+esc(longDate(f.d))+'</b></div>'+
-      '<div class="drow"><span class="dk">끝나는 날</span><span role="button" class="dpick'+(f.pick?' on':'')+'" data-endpick="1">'+esc(n>1?longDate(f.end):'같은 날 (하루)')+'</span></div>'+
+      '<label>날짜</label><div class="drow"><span class="dk">시작일</span><span class="dpick fixed">'+esc(longDate(f.d))+'</span></div>'+
+      '<div class="drow"><span class="dk">종료일</span><span role="button" class="dpick'+(f.pick?' on':'')+'" data-endpick="1">'+esc(n>1?longDate(f.end):'같은 날 (하루)')+'</span></div>'+
       (f.pick?miniCal(f):'')+(n>1?'<div class="endn">'+n+'일 동안</div>':'')+
-      '<div class="evbtns"><span role="button" class="ok" data-evsave="1">저장</span><span role="button" data-evcancel="1">그만두기</span></div></div>';}
+      '<div class="evbtns"><span role="button" class="ok" data-evsave="1">저장</span><span role="button" data-evcancel="1">나가기</span></div></div>';}
   else h+=calTapped?'<button type="button" class="cbtn add" data-evadd="1">＋ '+esc(shortDate(ds))+' 일정 적기</button>':'<div class="cpick">일정을 적으려면 위 달력에서 날짜를 눌러 주세요.</div>';
   h+=de.length?de.map(e=>'<button type="button" class="evrow" data-ev="'+esc(e.id)+'"><time>'+esc(evWhen(e))+'</time><span>'+esc(e.t)+(evRange(e)?'<small class="rng">'+esc(evRange(e))+'</small>':'')+'</span></button>'+
       (evOpen===e.id?'<div class="evbtns">'+(evAsk===e.id?'<span style="border:0;padding:0;font-weight:700">이 일정을 지울까요?</span><span role="button" class="ok" data-evdelok="'+esc(e.id)+'">지우기</span><span role="button" data-evdelno="1">그대로 두기</span>'
