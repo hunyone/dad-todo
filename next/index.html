@@ -292,7 +292,19 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .calc.today .cn{background:#1a73e8;color:#fff!important}
 .calc.pick{outline:3px solid #55363a;outline-offset:-3px}
 .calc .ev{font-size:12px;line-height:1.3;color:#fff;background:#1a73e8;border-radius:4px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.calc .ev.none{background:none;min-height:16px}
+.calc .ev.none{background:none;min-height:15px}
+.calc .ev{font-size:11px!important;line-height:1.35!important}
+.evitem{display:flex;gap:10px;align-items:flex-start;background:#e8f0fe;border-radius:10px;padding:12px 10px 12px 14px;margin-bottom:8px}
+.evtxt{flex:1;min-width:0}
+.evtxt time{display:block;font-size:17px;font-weight:700;color:#1558b0;margin-bottom:2px}
+.evtxt b{display:block;font-size:22px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;color:#1c1714}
+.evside{flex:none;display:flex;flex-direction:column;gap:6px}
+.evside span{display:flex;align-items:center;justify-content:center;min-width:64px;min-height:40px;padding:0 8px;border:2px solid #55363a;border-radius:8px;background:#fff;font-size:16px;font-weight:700;color:#55363a}
+.evside .del{border-color:#c62828;color:#c62828}
+.evask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 10px;padding:10px 12px;border:2px solid #c62828;border-radius:10px;background:#fff}
+.evask b{flex:1 1 100%;font-size:19px}
+.evask span{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border:2px solid #55363a;border-radius:8px;font-size:18px;font-weight:700;color:#55363a;background:#fff}
+.evask .ok{background:#c62828;border-color:#c62828;color:#fff}
 .calc .ev.st{border-radius:4px 0 0 4px;margin-right:-3px}
 .calc .ev.en{border-radius:0 4px 4px 0;margin-left:-3px}
 .calc .ev.mid{border-radius:0;margin:0 -3px}
@@ -353,7 +365,8 @@ li{grid-template-columns:68px minmax(0,1fr);min-height:72px}
 .evform .row{display:flex;gap:10px}.evform .row>*{flex:1}
 .evform .evhelp{font-size:17px;color:#c62828;margin-top:6px}
 .evform .evhelp:empty{display:none}
-@media(max-width:560px){.calc{min-height:74px}.calc .cn{font-size:17px;width:28px;height:28px}}
+.calc{min-height:96px}
+@media(max-width:560px){.calc{min-height:90px}.calc .cn{font-size:17px;width:28px;height:28px}}
 .look2 .addbar{border-top-color:#55363a}
 .look2 .addbar button{background:#55363a}
 .look2 .editor .when{background:#d4e3a6;color:#1c1714;border-bottom-color:#55363a}
@@ -864,12 +877,12 @@ function renderCal(){
     wk.forEach(({d,ds},i)=>{
       const de=inWk.filter(e=>evOn(e,ds)),hasM=ms.some(m=>m.d===ds);
       const cls='calc'+(d.getMonth()!==calM?' other':'')+(ds===t?' today':'')+(ds===calPick?' pick':'')+(d.getDay()===0?' sun':d.getDay()===6?' sat':'');
-      let bars='';for(let L=0;L<2;L++){const e=lanes[L]&&lanes[L][i];
+      const NL=Math.min(3,lanes.length);   // 한 칸에 일정 띠를 3줄까지 보여요
+      let bars='';for(let L=0;L<NL;L++){const e=lanes[L]&&lanes[L][i];
         if(!e){bars+='<span class="ev none"></span>';continue}
         const multi=evEnd(e)>e.d,st=e.d===ds,en=evEnd(e)===ds,showT=st||i===0;
         bars+='<span class="ev'+(multi?(st?' st':'')+(en?' en':'')+(!st&&!en?' mid':''):'')+(showT?'':' cont')+'">'+(showT?esc(e.t):'&nbsp;')+'</span>'}
-      const more=de.filter(e=>lane[e.id]>=2).length;
-      if(!lanes[0]&&!lanes[1])bars='';else if(!(lanes[1]&&lanes[1].some(Boolean)))bars=bars.replace(/<span class="ev none"><\/span>$/,'');
+      const more=de.filter(e=>lane[e.id]>=3).length;
       html+='<button type="button" class="'+cls+'" data-cd="'+ds+'" aria-label="'+esc(longDate(ds))+(de.length?' 일정 '+de.length+'개':'')+'"><span class="cn">'+d.getDate()+'</span>'+
         bars+(more?'<span class="more">+'+more+'</span>':'')+(hasM?'<span class="mdot"></span>':'')+'</button>';
     });
@@ -899,9 +912,10 @@ function renderCalDay(){
       (f.pick?miniCal(f):'')+(n>1?'<div class="endn">'+n+'일 동안</div>':'')+
       '<div class="evbtns"><span role="button" class="ok" data-evsave="1">저장</span><span role="button" data-evcancel="1">나가기</span></div></div>';}
   else h+=calTapped?'<button type="button" class="cbtn add" data-evadd="1">＋ '+esc(shortDate(ds))+' 일정 적기</button>':'<div class="cpick">일정을 적으려면 위 달력에서 날짜를 눌러 주세요.</div>';
-  h+=de.length?de.map(e=>'<button type="button" class="evrow" data-ev="'+esc(e.id)+'"><time>'+esc(evWhen(e))+'</time><span>'+esc(e.t)+(evRange(e)?'<small class="rng">'+esc(evRange(e))+'</small>':'')+'</span></button>'+
-      ('<div class="evbtns">'+(evAsk===e.id?'<span style="border:0;padding:0;font-weight:700">이 일정을 지울까요?</span><span role="button" class="ok" data-evdelok="'+esc(e.id)+'">지우기</span><span role="button" data-evdelno="1">그대로 두기</span>'
-        :'<span role="button" data-evfix="'+esc(e.id)+'">고치기</span><span role="button" class="del" data-evdel="'+esc(e.id)+'">지우기</span>')+'</div>')).join('')
+  /* 일정 한 줄: 왼쪽에 시간과 글(길면 줄바꿈), 오른쪽에 작은 고치기·지우기 */
+  h+=de.length?de.map(e=>'<div class="evitem"><div class="evtxt"><time>'+esc(evWhen(e))+(evRange(e)?' · '+esc(evRange(e)):'')+'</time><b>'+esc(e.t)+'</b></div>'+
+      (evAsk===e.id?'':'<div class="evside"><span role="button" data-evfix="'+esc(e.id)+'">고치기</span><span role="button" class="del" data-evdel="'+esc(e.id)+'">지우기</span></div>')+'</div>'+
+      (evAsk===e.id?'<div class="evask"><b>이 일정을 지울까요?</b><span role="button" class="ok" data-evdelok="'+esc(e.id)+'">지우기</span><span role="button" data-evdelno="1">그대로 두기</span></div>':'')).join('')
     :'<div class="cnone">적어 둔 일정이 없어요.</div>';
   $('calDay').innerHTML=h;
 }
